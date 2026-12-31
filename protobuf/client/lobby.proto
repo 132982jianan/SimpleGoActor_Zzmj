@@ -1,0 +1,246 @@
+syntax = "proto3";
+
+package simplegoactor.client;
+
+option go_package = "simplegoactor/server/common/proto/clientpb;clientpb";
+
+import "client/common.proto";
+import "client/error.proto";
+
+// 刷新玩家资产与当前位置状态请求
+message GetPlayerStatusReq {
+}
+message GetPlayerStatusResp {
+  ErrorCode code = 1;      // 错误码
+  int64 coins = 2;         // 当前金币（铜钱）数
+  int64 beans = 3;         // 当前大洋（欢乐币）数
+  int32 speakers = 4;      // 当前全服喇叭数
+  int32 activeAreaId = 5;  // 当前所处区域大厅 ID（0 表示在主大厅）
+  string activeRoomId = 6; // 当前所处活跃房间号（空表示未在房间）
+}
+
+// 拉取 7 个区域大厅实时在线人数与配置请求（对应旧版 2500）
+message GetAreaHallListReq {
+}
+message GetAreaHallListResp {
+  ErrorCode code = 1;              // 错误码
+  repeated AreaHallInfo areas = 2; // 7 个区域大厅列表（1~6 匹配场 + 7 自定场）
+}
+
+// 进入指定区域大厅请求（1~6 自动加入匹配队列；7 进入自定场，对应旧版 2501）
+message EnterAreaHallReq {
+  int32 areaId = 1; // 区域 ID（1..7）
+}
+message EnterAreaHallResp {
+  ErrorCode code = 1;                    // 错误码（金币不足返回 LOBBY_COINS_NOT_ENOUGH）
+  int32 areaId = 2;                      // 成功进入的区域 ID
+  CustomRoomPageData customRoomPage = 3; // 仅当 areaId=7（自定场）时附带第 1 页房间列表
+}
+
+// 离开当前区域大厅/取消匹配排队请求（对应旧版 2502）
+message LeaveAreaHallReq {
+}
+message LeaveAreaHallResp {
+  ErrorCode code = 1;              // 错误码
+  repeated AreaHallInfo areas = 2; // 返回主大厅最新的 7 场次人数列表
+}
+
+// 分页刷新自定房列表请求（仅在第 7 档自定场有效，对应旧版 2512）
+message ListCustomRoomsReq {
+  int32 page = 1;     // 页码（1 起）
+  int32 pageSize = 2; // 每页数量（默认 6）
+}
+message ListCustomRoomsResp {
+  ErrorCode code = 1;                    // 错误码
+  CustomRoomPageData customRoomPage = 2; // 自定房分页数据
+}
+
+// 在第 7 档自定场创建自定房请求（对应旧版 2503）
+message CreateCustomRoomReq {
+  int64 baseMoney = 1; // 自定义底分（需在 Luban 允许档位内，且本人 coins >= 5x底分）
+  string password = 2; // 可选房间密码（空表示无密码公开房）
+}
+message CreateCustomRoomResp {
+  ErrorCode code = 1;    // 错误码
+  RoomSnapshot room = 2; // 创建成功后的房间快照（房主自动入座 0 号位）
+}
+
+// 加入第 7 档指定自定房请求（对应旧版 2504）
+message EnterCustomRoomReq {
+  string roomId = 1;   // 6 位数字房间号
+  string password = 2; // 房间密码（无密码传空串）
+}
+message EnterCustomRoomResp {
+  ErrorCode code = 1;    // 错误码（密码错误返回 LOBBY_ROOM_PASSWORD_WRONG）
+  RoomSnapshot room = 2; // 加入成功后的房间快照
+}
+
+// 断线重连恢复进行中房间请求（登录后若 activeRoomId 非空自动调用）
+message ReconnectRoomReq {
+  string roomId = 1; // 未结束的 6 位数字房间号
+}
+message ReconnectRoomResp {
+  ErrorCode code = 1;    // 错误码
+  RoomSnapshot room = 2; // 房间最新基础快照（牌局运行态紧随由 RoomGameSyncPush 推送）
+}
+
+// 进入本地商城查询商品列表与余额请求（对应旧版 2513）
+message GetMallInfoReq {
+}
+message GetMallInfoResp {
+  ErrorCode code = 1;              // 错误码
+  int64 coins = 2;                 // 当前金币数
+  int64 beans = 3;                 // 当前大洋数
+  int32 speakers = 4;              // 当前喇叭数
+  repeated MallGoodItem goods = 5; // 商城在售商品列表（来自 Luban MallConfig）
+}
+
+// 购买本地商城商品请求（大洋兑换金币与赠送喇叭，对应旧版 2514）
+message BuyMallGoodReq {
+  int32 itemId = 1; // 商品 ID（MallConfig.itemId）
+  int32 count = 2;  // 购买份数（允许批量购买的商品可 > 1，其余固定 1）
+}
+message BuyMallGoodResp {
+  ErrorCode code = 1;  // 错误码（大洋不足返回 MALL_BEANS_NOT_ENOUGH）
+  int64 coins = 2;     // 购买后最新金币数
+  int64 beans = 3;     // 购买后最新大洋数
+  int32 speakers = 4;  // 购买后最新喇叭数
+  int64 gainCoins = 5; // 本次获得金币数
+  int32 gainSpks = 6;  // 本次获赠喇叭数
+}
+
+// 查询玩家最近对局战绩列表请求（最多 20 场）
+message GetHistoryListReq {
+}
+message GetHistoryListResp {
+  ErrorCode code = 1;                      // 错误码
+  repeated RoomHistorySummary history = 2; // 对局战绩摘要列表（最新在前）
+}
+
+// 查询指定房间内各小局战绩列表请求
+message GetRoomGamesReq {
+  string roomUuid = 1; // 房间全局唯一 UUID
+}
+message GetRoomGamesResp {
+  ErrorCode code = 1;                 // 错误码
+  repeated RoomGameSummary games = 2; // 各小局战绩列表（按 gameIndex 升序）
+}
+
+// 查询指定小局完整录像回放数据请求
+message GetGameReplayReq {
+  string roomUuid = 1; // 房间全局唯一 UUID
+  int32 gameIndex = 2; // 小局编号（1 起）
+}
+message GetGameReplayResp {
+  ErrorCode code = 1;          // 错误码
+  GameReplayDetail detail = 2; // 回放起手快照与完整动作序列
+}
+
+// 玩家金币/大洋/喇叭实时变动推送
+message PlayerCurrencyPush {
+  int64 coins = 1;         // 最新金币数
+  int64 beans = 2;         // 最新大洋数
+  int32 speakers = 3;      // 最新喇叭数
+  int64 coinsDelta = 4;    // 本次金币变动量
+  int64 beansDelta = 5;    // 本次大洋变动量
+  int32 speakersDelta = 6; // 本次喇叭变动量
+  string reason = 7;       // 变动说明
+}
+
+// 每日破产救济金发放通知推送（金币 < 800 自动送 2000，日限 2 次，对应旧版 2486）
+message DailyReliefPush {
+  int32 todayCount = 1; // 今日已领取次数（1 或 2）
+  int32 maxCount = 2;   // 每日上限次数（默认 2）
+  int64 grantCoins = 3; // 本次赠送金币数（默认 2000）
+  int64 newCoins = 4;   // 赠送后最新金币数
+}
+
+// 7 个区域大厅实时在线人数推送（发给大厅主界面玩家，对应旧版 2987）
+message AreaHallListPush {
+  repeated AreaHallInfo areas = 1; // 最新 7 场次人数列表
+}
+
+// 自定房列表变更推送（发给自定场内未入房玩家，对应旧版 2998）
+message CustomRoomListPush {
+  CustomRoomPageData customRoomPage = 1; // 最新自定房列表第 1 页
+}
+
+// 金币匹配场凑满 4 人自动配桌成功推送（收到后客户端直接切入牌桌）
+message MatchRoomAssignedPush {
+  int32 areaId = 1;      // 匹配的场次 ID（1..6）
+  RoomSnapshot room = 2; // 分配好的 4 人房间快照（1 秒后自动开局掷骰）
+}
+
+//////////下面是一些结构//////////
+
+// 自定房分页结果
+message CustomRoomPageData {
+  int32 curPage = 1;                  // 当前页码（1 起）
+  int32 maxPage = 2;                  // 总页数（至少为 1）
+  int32 totalRooms = 3;               // 自定场当前总房间数
+  repeated CustomRoomBrief rooms = 4; // 当前页房间列表
+}
+
+// 商城在售商品条目
+message MallGoodItem {
+  int32 itemId = 1;        // 商品 ID
+  string itemName = 2;     // 商品名称
+  string itemDetail = 3;   // 商品描述
+  int64 priceBeans = 4;    // 消耗大洋数量
+  int64 gainCoins = 5;     // 获得金币数量
+  int32 bonusSpeakers = 6; // 额外赠送喇叭数量
+  bool allowBatch = 7;     // 是否允许自定义购买份数（如旧版 itemId=4）
+}
+
+// 战绩摘要中单座位信息
+message RoomHistorySeat {
+  int64 playerId = 1;   // 玩家 ID
+  string nickname = 2;  // 玩家昵称
+  int64 deltaCoins = 3; // 本次小局/房间累计净变动金币（税后）
+}
+
+// 单场/单局战绩摘要
+message RoomHistorySummary {
+  string roomUuid = 1;                // 房间 UUID
+  string roomId = 2;                  // 6 位房间号
+  int32 areaId = 3;                   // 场次 ID（1..7）
+  int64 baseMoney = 4;                // 底分
+  int32 totalGames = 5;               // 实际完成局数
+  int64 createTime = 6;               // 创建时间戳（秒）
+  repeated RoomHistorySeat seats = 7; // 4 座位战绩汇总
+}
+
+// 单个小局战绩概要
+message RoomGameSummary {
+  int32 gameIndex = 1;           // 第几小局（1 起）
+  int64 createTime = 2;          // 本局开始时间戳（秒）
+  bool isHuangZhuang = 3;        // 是否荒庄流局
+  int32 winnerSeat = 4;          // 赢家座位号（流局为 -1）
+  repeated int64 deltaCoins = 5; // 4 座位税后净变动金币（长度 4）
+}
+
+// 单座位起手牌快照（回放初始盘面）
+message ReplaySeatHolds {
+  repeated int32 holds = 1; // 该座位发牌后初始手牌列表（庄家 14 张，闲家 13 张，牌 ID 0..33）
+}
+
+// 小局回放基础盘面信息
+message ReplayBaseInfo {
+  int32 areaId = 1;                       // 场次 ID
+  int64 baseMoney = 2;                    // 底分
+  int32 bankerSeat = 3;                   // 本局庄家座位号（0..3）
+  repeated int32 dice1 = 4;               // 第 1 次双骰子点数（长度 2）
+  int32 secondDiceSeat = 5;               // 第 2 次掷骰子座位号（0..3）
+  repeated int32 dice2 = 6;               // 第 2 次双骰子点数（长度 2）
+  int32 fanTile = 7;                      // 本局翻牌/明牌 ID（0..33）
+  int32 hunTile = 8;                      // 本局混牌/癞子 ID（0..33）
+  repeated ReplaySeatHolds seatHolds = 9; // 4 家起手手牌（长度 4）
+}
+
+// 单局完整录像回放详情
+message GameReplayDetail {
+  string roomUuid = 1;              // 房间 UUID
+  int32 gameIndex = 2;              // 小局编号
+  ReplayBaseInfo baseInfo = 3;      // 回放基础盘面
+  repeated int32 actionRecords = 4; // 紧凑三元组动作流 [seatIndex, ReplayActionType, tile, ...]
+}

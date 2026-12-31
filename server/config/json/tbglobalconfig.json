@@ -1,0 +1,30 @@
+[
+  {
+    "initCoins": 10000,
+    "initBeans": 0,
+    "initSpeakers": 3,
+    "roomIdLength": 6,
+    "taxRate": 0.04,
+    "minCoinsMultiplier": 5,
+    "reliefThreshold": 800,
+    "reliefAmount": 2000,
+    "reliefDailyLimit": 2,
+    "matchIntervalSec": 5,
+    "diceWaitSec": 8,
+    "diceShowSec": 3,
+    "dealShowSec": 3,
+    "turnCountdownSec": 15,
+    "gangDrawDelayMs": 1500,
+    "trusteeDrawDelayMs": 2000,
+    "historyLimit": 20,
+    "chatMaxContentLen": 128,
+    "speakerMaxContentLen": 50,
+    "voiceMaxDurationSec": 15,
+    "voiceMaxBytes": 131072,
+    "playerSaveIntervalSec": 180,
+    "loginTokenExpireSec": 120,
+    "wsReadTimeoutSec": 30,
+    "wsWriteTimeoutSec": 20,
+    "rpcCallTimeoutSec": 10
+  }
+]

@@ -1,0 +1,286 @@
+syntax = "proto3";
+
+package simplegoactor.rpc;
+
+option go_package = "simplegoactor/server/common/proto/rpcpb;rpcpb";
+
+// ==================== SessionActor 内部消息 ====================
+
+// 客户端 WebSocket 建连初始化会话
+message SessionConnectedAsk {
+  int64 sessionId = 1;   // 会话唯一 ID
+  string remoteAddr = 2; // 客户端 IP 地址
+}
+message SessionConnectedAnswer {
+  bool ok = 1; // 是否成功
+}
+
+// 会话收到客户端上行解密帧并按登录态路由分发
+message SessionRecvClientMsgAsk {
+  int32 msgId = 1; // clientpb.MsgId
+  int32 seq = 2;   // 请求序号
+  bytes body = 3;  // 消息体字节
+}
+message SessionRecvClientMsgAnswer {
+  bool ok = 1; // 是否受理
+}
+
+// 向客户端 WebSocket 连接加密发送下行协议帧
+message SessionSendMsgAsk {
+  int32 msgId = 1; // clientpb.MsgId
+  int32 seq = 2;   // 请求序号（推送为 0）
+  bytes body = 3;  // 序列化字节
+}
+message SessionSendMsgAnswer {
+  bool ok = 1; // 是否发送成功
+}
+
+// 客户端 WebSocket 断连清理会话并通知账号/玩家离线
+message SessionDisconnectedAsk {
+  string reason = 1; // 断开原因
+}
+message SessionDisconnectedAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// 顶号互踢或管理踢人后下发登出原因并强制关闭连接
+message SessionForceCloseAsk {
+  int32 logoutReason = 1; // clientpb.LogoutReason
+  string message = 2;     // 提示说明
+}
+message SessionForceCloseAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// 会话心跳超时周期巡检
+message SessionHeartbeatTickAsk {
+}
+message SessionHeartbeatTickAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// 优雅停服关闭 SessionActor
+message SessionShutdownAsk {
+}
+message SessionShutdownAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// ==================== AccountActor 内部消息 ====================
+
+// 账号串行鉴权、跨 Game 顶号互踢与加载角色（LoginType + LoginName + Token）
+message AccountLoginInternalAsk {
+  int64 sessionId = 1;  // 请求会话 ID
+  int32 loginType = 2;  // clientpb.LoginType
+  string loginName = 3; // 登录账号名（Wx 为 OpenID）
+  string token = 4;     // Portal 签发短期票据
+  string clientIp = 5;  // 客户端 IP
+}
+message AccountLoginInternalAnswer {
+  bool ok = 1;             // 是否成功
+  int32 code = 2;          // clientpb.ErrorCode
+  bool needCreateRole = 3; // true=尚未创角
+  int64 playerId = 4;      // 玩家 ID（未创角为 0）
+  string accountKey = 5;   // 全局账号键
+  bytes briefRaw = 6;      // 序列化 clientpb.PlayerBrief
+  string activeRoomId = 7; // 活跃房间号（若在未结束房间中）
+}
+
+// 首次登录在账号下创建唯一角色
+message AccountCreateRoleInternalAsk {
+  int64 sessionId = 1;   // 会话 ID
+  string accountKey = 2; // 已认证账号键
+  string nickname = 3;   // 角色昵称
+  int32 sex = 4;         // 性别
+  string clientIp = 5;   // 客户端 IP
+}
+message AccountCreateRoleInternalAnswer {
+  bool ok = 1;        // 是否成功
+  int32 code = 2;     // clientpb.ErrorCode
+  int64 playerId = 3; // 新角色 ID
+  bytes briefRaw = 4; // 序列化 clientpb.PlayerBrief
+}
+
+// 跨 Game 节点顶号或管理踢下线驱逐旧会话
+message AccountKickInternalAsk {
+  int64 targetSessionId = 1; // 目标旧会话 ID（0 表示驱逐当前会话）
+  int32 logoutReason = 2;    // clientpb.LogoutReason
+  string message = 3;        // 提示文案
+}
+message AccountKickInternalAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// 会话断开时同步通知账号解绑会话并触发玩家离线
+message AccountSessionClosedAsk {
+  int64 sessionId = 1; // 断开的会话 ID
+}
+message AccountSessionClosedAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// 优雅停服关闭 AccountActor
+message AccountShutdownAsk {
+}
+message AccountShutdownAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// ==================== PlayerActor 内部消息 ====================
+
+// 玩家上线加载主档、校验当前活跃房间状态并检查每日破产救济金
+message PlayerOnlineAsk {
+  int64 sessionId = 1;   // 绑定会话 ID
+  string accountKey = 2; // 账号键
+  string clientIp = 3;   // 客户端 IP
+}
+message PlayerOnlineAnswer {
+  bool ok = 1;             // 是否成功
+  int32 code = 2;          // clientpb.ErrorCode
+  bytes briefRaw = 3;      // 序列化 clientpb.PlayerBrief
+  string activeRoomId = 4; // 有效未结束房间号
+}
+
+// 玩家离线刷盘、退出匹配队列并异步通知所在房间标记离线
+message PlayerOfflineAsk {
+  int64 sessionId = 1; // 离线会话 ID（幂等防误触新连接）
+}
+message PlayerOfflineAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// 玩家周期脏数据自动落盘 Tick
+message PlayerFlushTickAsk {
+}
+message PlayerFlushTickAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// 转发客户端业务请求至 PlayerActor 串行处理
+message PlayerClientRequestAsk {
+  int64 sessionId = 1; // 来源会话 ID
+  int32 msgId = 2;     // clientpb.MsgId
+  int32 seq = 3;       // 请求序号
+  bytes body = 4;      // 请求体序列化字节
+}
+message PlayerClientRequestAnswer {
+  bool ok = 1; // 是否已处理
+}
+
+// 向玩家当前绑定的在线会话转发下行推送消息
+message PlayerPushClientMsgAsk {
+  int32 msgId = 1; // clientpb.MsgId
+  bytes body = 2;  // 推送体序列化字节
+}
+message PlayerPushClientMsgAnswer {
+  bool pushed = 1; // 是否在线并推送成功
+}
+
+// 匹配场配桌成功绑定房号并推送 MatchRoomAssignedPush
+message PlayerMatchRoomAssignedAsk {
+  int32 areaId = 1;          // 匹配场次 ID
+  string roomId = 2;         // 分配的 6 位房间号
+  int32 roomNodeId = 3;      // Room 节点 ID
+  bytes roomSnapshotRaw = 4; // 序列化 clientpb.RoomSnapshot
+}
+message PlayerMatchRoomAssignedAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// 小局金币结算串行入账、写 db_money_log、追加战绩并检查每日救济金
+message PlayerSettleRoundCoinsAsk {
+  int32 areaId = 1;            // 所属场次 ID
+  string roomId = 2;           // 6 位房间号
+  int32 gameIndex = 3;         // 小局编号
+  int64 coinsDelta = 4;        // 税后实际金币变动
+  int64 taxCoins = 5;          // 4% 台费抽水额
+  bytes historySummaryRaw = 6; // 序列化 clientpb.RoomHistorySummary
+}
+message PlayerSettleRoundCoinsAnswer {
+  bool ok = 1;        // 是否完成
+  int64 newCoins = 2; // 入账后最新金币余额
+}
+
+// 房间离座/被踢/强解后清理玩家当前房号
+message PlayerRoomEndedAsk {
+  string roomId = 1; // 结束或离开的 6 位房间号
+  string reason = 2; // 原因说明
+}
+message PlayerRoomEndedAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// Insight 后台增减在线玩家金币/大洋/喇叭
+message PlayerModifyCurrencyAsk {
+  int64 coinsDelta = 1;    // 金币增量
+  int64 beansDelta = 2;    // 大洋增量
+  int32 speakersDelta = 3; // 喇叭增量
+  string operator = 4;     // 管理员账号
+  string reason = 5;       // 原因
+}
+message PlayerModifyCurrencyAnswer {
+  bool ok = 1;           // 是否成功
+  string message = 2;    // 反馈说明
+  int64 newCoins = 3;    // 最新金币
+  int64 newBeans = 4;    // 最新大洋
+  int32 newSpeakers = 5; // 最新喇叭数
+}
+
+// 查询在线玩家实时内存摘要
+message PlayerGetSummaryAsk {
+}
+message PlayerGetSummaryAnswer {
+  bool ok = 1;               // 是否加载成功
+  int64 playerId = 2;        // 玩家 ID
+  string accountKey = 3;     // 账号键
+  string nickname = 4;       // 昵称
+  int32 sex = 5;             // 性别
+  int64 coins = 6;           // 金币
+  int64 beans = 7;           // 大洋
+  int32 speakers = 8;        // 喇叭数
+  int32 activeAreaId = 9;    // 当前区域大厅 ID
+  string currentRoomId = 10; // 当前房号
+  bool online = 11;          // 是否在线
+  int64 updatedAt = 12;      // 更新时间戳
+}
+
+// 优雅停服强制刷盘并退出 PlayerActor
+message PlayerShutdownAsk {
+}
+message PlayerShutdownAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// ==================== RoomActor 内部消息 ====================
+
+// RoomActor 阶段定时器到期回调（带递增 seq 防过期触发）
+message RoomTimerFireAsk {
+  int64 timerSeq = 1;   // 定时器序号（与当前 activeTimerSeq 校验）
+  int32 timerKind = 2;  // 定时类型（开局延迟/掷骰1/骰1展示/掷骰2/骰2展示/发牌展示/出牌超时/碰杠超时/杠后补牌/托管代打）
+}
+message RoomTimerFireAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// 优雅停服持久化活跃房间镜像并关闭 RoomActor
+message RoomShutdownAsk {
+}
+message RoomShutdownAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// ==================== Center Actor 内部消息 ====================
+
+// AreaHallActor 周期配桌 Tick（每 5 秒检查 1..6 档匹配队列凑满 4 人建房）
+message AreaHallMatchTickAsk {
+}
+message AreaHallMatchTickAnswer {
+  bool ok = 1; // 是否完成
+}
+
+// 中心服 Actor 优雅停服关闭消息
+message CenterActorShutdownAsk {
+}
+message CenterActorShutdownAnswer {
+  bool ok = 1; // 是否完成
+}

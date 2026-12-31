@@ -1,0 +1,144 @@
+syntax = "proto3";
+
+package simplegoactor.rpc;
+
+option go_package = "simplegoactor/server/common/proto/rpcpb;rpcpb";
+
+// Game 接入与大厅逻辑服对外跨进程 gRPC 服务（全服同构水平扩展，无独立网关）
+service GameRpcService {
+  // 跨 Game 节点同账号顶号互踢或 Insight 后台强制踢下线
+  rpc KickPlayer(GameKickPlayerAsk) returns (GameKickPlayerAnswer);
+  // 远端节点（Room / Insight / Center）向本节点指定在线玩家批量下行推送或全员广播客户端消息
+  rpc PushClientMsg(GamePushClientMsgAsk) returns (GamePushClientMsgAnswer);
+  // Center 匹配场配桌成功后异步通知玩家绑定房号并推送 MatchRoomAssignedPush
+  rpc NotifyMatchRoomAssigned(GameNotifyMatchRoomAssignedAsk) returns (GameNotifyMatchRoomAssignedAnswer);
+  // Room 小局结算后异步通知 PlayerActor 串行入账金币/4%抽水流水、追加战绩并检查每日破产救济金
+  rpc SettleRoundCoins(GameSettleRoundCoinsAsk) returns (GameSettleRoundCoinsAnswer);
+  // 房间离座/金币不足踢出/管理员强解后异步通知玩家清理当前房号
+  rpc NotifyRoomEnded(GameNotifyRoomEndedAsk) returns (GameNotifyRoomEndedAnswer);
+  // Insight 后台给在线玩家增减金币、大洋或喇叭（由 PlayerActor 串行入账并写流水）
+  rpc ModifyPlayerCurrency(GameModifyPlayerCurrencyAsk) returns (GameModifyPlayerCurrencyAnswer);
+  // 同步集群分布式逻辑时钟偏移量
+  rpc SyncClockOffset(GameSyncClockOffsetAsk) returns (GameSyncClockOffsetAnswer);
+  // 查询本 Game 节点实时在线与负载指标（Portal 负载均衡 / Insight 监控）
+  rpc GetNodeStats(GameGetNodeStatsAsk) returns (GameGetNodeStatsAnswer);
+  // Insight 后台查询在线玩家实时内存摘要
+  rpc GmGetPlayerSummary(GameGmGetPlayerSummaryAsk) returns (GameGmGetPlayerSummaryAnswer);
+}
+
+// 跨 Game 节点踢下线请求
+message GameKickPlayerAsk {
+  string accountKey = 1;  // 全局账号键
+  int64 playerId = 2;     // 玩家 ID（可选）
+  int64 sessionId = 3;    // 指定驱逐的旧会话 ID（0 表示踢当前账号会话）
+  int32 logoutReason = 4; // clientpb.LogoutReason
+  string message = 5;     // 下发给客户端的提示文案
+}
+message GameKickPlayerAnswer {
+  bool ok = 1;        // 是否处理成功
+  string message = 2; // 附加说明
+}
+
+// 远端节点向指定在线玩家推送客户端协议消息（RoomActor 牌局广播与世界喇叭主通道）
+message GamePushClientMsgAsk {
+  repeated int64 playerIds = 1; // 目标在线玩家 ID 列表（空且 broadcast=true 表示本节点全员广播）
+  bool broadcast = 2;           // 是否向本节点全部在线玩家广播
+  int32 msgId = 3;              // clientpb.MsgId 枚举值
+  bytes body = 4;               // 客户端协议消息体序列化字节
+}
+message GamePushClientMsgAnswer {
+  bool ok = 1;           // 是否成功投递
+  int32 pushedCount = 2; // 实际投递在线连接数
+}
+
+// 匹配场凑满 4 人配桌成功通知请求（Center -> Game 异步）
+message GameNotifyMatchRoomAssignedAsk {
+  int64 playerId = 1;        // 目标玩家 ID
+  int32 areaId = 2;          // 匹配场次 ID（1..6）
+  string roomId = 3;         // 分配的 6 位房间号
+  int32 roomNodeId = 4;      // 承载该房间的 Room 节点 ID
+  bytes roomSnapshotRaw = 5; // 序列化 clientpb.RoomSnapshot
+}
+message GameNotifyMatchRoomAssignedAnswer {
+  bool ok = 1; // 是否处理成功
+}
+
+// 小局金币结算异步入账请求（Room -> Game 异步，由 PlayerActor 单写者串行落库，离线兜底落库）
+message GameSettleRoundCoinsAsk {
+  int64 playerId = 1;          // 目标玩家 ID
+  int32 areaId = 2;            // 所属场次 ID（1..7）
+  string roomId = 3;           // 6 位房间号
+  int32 gameIndex = 4;         // 小局编号（1 起）
+  int64 coinsDelta = 5;        // 税后实际金币变动（赢正输负）
+  int64 taxCoins = 6;          // 本局 4% 台费抽水额（输家为 0）
+  bytes historySummaryRaw = 7; // 可选序列化 clientpb.RoomHistorySummary（追加至玩家最近战绩）
+}
+message GameSettleRoundCoinsAnswer {
+  bool ok = 1;        // 是否入账成功
+  int64 newCoins = 2; // 入账后最新金币余额
+}
+
+// 房间离座/踢出/强解异步回调清理玩家房号请求
+message GameNotifyRoomEndedAsk {
+  int64 playerId = 1; // 目标玩家 ID
+  string roomId = 2;  // 结束或离开的 6 位房间号（仅与玩家当前房号匹配时清理）
+  string reason = 3;  // 离房原因说明
+}
+message GameNotifyRoomEndedAnswer {
+  bool ok = 1; // 是否处理成功
+}
+
+// Insight 后台给在线玩家调整金币/大洋/喇叭请求
+message GameModifyPlayerCurrencyAsk {
+  int64 playerId = 1;      // 目标玩家 ID
+  int64 coinsDelta = 2;    // 金币变动量（正增负扣）
+  int64 beansDelta = 3;    // 大洋变动量（正增负扣）
+  int32 speakersDelta = 4; // 喇叭变动量（正增负扣）
+  string operator = 5;     // 操作管理员账号
+  string reason = 6;       // 变更备注
+}
+message GameModifyPlayerCurrencyAnswer {
+  bool ok = 1;           // 是否入账成功
+  string message = 2;    // 错误或说明
+  int64 newCoins = 3;    // 变更后最新金币数
+  int64 newBeans = 4;    // 变更后最新大洋数
+  int32 newSpeakers = 5; // 变更后最新喇叭数
+}
+
+// 同步分布式逻辑时钟请求
+message GameSyncClockOffsetAsk {
+  int64 offsetMs = 1; // 最新逻辑时钟偏移（毫秒）
+}
+message GameSyncClockOffsetAnswer {
+  bool ok = 1;            // 是否成功
+  int64 serverTimeMs = 2; // 同步后的逻辑时间戳
+}
+
+// 查询本 Game 节点实时指标请求
+message GameGetNodeStatsAsk {
+}
+message GameGetNodeStatsAnswer {
+  int32 nodeId = 1;         // Game 节点槽位 ID
+  int32 onlineSessions = 2; // 当前在线 WS 连接数
+  int32 onlinePlayers = 3;  // 当前在线玩家 Actor 数
+  int64 serverTimeMs = 4;   // 当前逻辑时间戳
+}
+
+// Insight 查询在线玩家实时内存摘要请求
+message GameGmGetPlayerSummaryAsk {
+  int64 playerId = 1; // 目标玩家 ID
+}
+message GameGmGetPlayerSummaryAnswer {
+  bool ok = 1;              // 是否命中在线玩家
+  int64 playerId = 2;       // 玩家 ID
+  string accountKey = 3;    // 全局账号键
+  string nickname = 4;      // 昵称
+  int32 sex = 5;            // 性别
+  int64 coins = 6;          // 金币
+  int64 beans = 7;          // 大洋
+  int32 speakers = 8;       // 喇叭数
+  int32 activeAreaId = 9;   // 当前区域大厅 ID
+  string currentRoomId = 10; // 当前所在房间号
+  bool online = 11;         // 是否在线
+  int64 updatedAt = 12;     // 最近更新时间戳（毫秒）
+}

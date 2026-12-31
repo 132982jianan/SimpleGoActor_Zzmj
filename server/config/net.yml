@@ -1,0 +1,9 @@
+port_offset: 0
+portal_base_http_port: 20000
+portal_base_rpc_port: 21000
+game_base_ws_port: 20100
+game_base_rpc_port: 21200
+center_base_rpc_port: 21300
+room_base_rpc_port: 21400
+insight_base_http_port: 20500
+insight_base_rpc_port: 21500

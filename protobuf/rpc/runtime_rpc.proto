@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package simplegoactor.rpc;
+
+option go_package = "simplegoactor/server/common/proto/rpcpb;rpcpb";
+
+// 全集群通用节点运行时状态与 Actor 统计 gRPC 服务（portal/game/room/center/insight 5 类节点自动挂载）
+service NodeRuntimeRpcService {
+  // 查询当前节点的运行时指标（内存、Goroutine 与各 ActorGroup 统计）
+  rpc GetRuntimeStats(NodeGetRuntimeStatsAsk) returns (NodeGetRuntimeStatsAnswer);
+  // 查询当前节点所有已加载/监听的配置中心快照（对标 Nacos 监听查询）
+  rpc GetConfigSnapshots(NodeGetConfigSnapshotsAsk) returns (NodeGetConfigSnapshotsAnswer);
+}
+
+// 查询当前节点运行时指标与各 ActorGroup 统计
+message NodeGetRuntimeStatsAsk {
+}
+message NodeGetRuntimeStatsAnswer {
+  string nodeKind = 1;                             // 节点类型（portal/game/room/center/insight）
+  int32 nodeId = 2;                                // 实例槽位 ID
+  int32 serverId = 3;                              // 逻辑服号（全服唯一为 1）
+  string serverMode = 4;                           // 运行模式
+  int64 startTimeMs = 5;                           // 启动时间戳（毫秒）
+  int64 uptimeMs = 6;                              // 已运行时长（毫秒）
+  uint64 allocBytes = 7;                           // 当前堆分配字节数
+  uint64 sysBytes = 8;                             // 进程向系统申请的总内存字节数
+  int32 goroutines = 9;                            // 当前 Goroutine 数量
+  int32 totalActors = 10;                          // 存活 Actor 总数
+  int64 totalMailboxDepth = 11;                    // 邮箱积压消息总数
+  repeated ActorGroupRuntimeStat actorGroups = 12; // 各 Actor 分组明细
+}
+
+// 查询当前节点所有已加载/监听的配置中心快照
+message NodeGetConfigSnapshotsAsk {
+  string namespace = 1; // 可选过滤命名空间（空返回全部）
+  string group = 2;     // 可选过滤分组
+  string dataId = 3;    // 可选过滤指定 dataId
+}
+message NodeGetConfigSnapshotsAnswer {
+  string nodeKind = 1;                       // 节点类型
+  int32 nodeId = 2;                          // 节点槽位 ID
+  int32 serverId = 3;                        // 逻辑服号
+  string processName = 4;                    // 可读进程名
+  string namespace = 5;                      // 节点所属命名空间
+  string defaultGroup = 6;                   // 节点默认分组
+  string overrideGroup = 7;                  // 节点专属覆写分组
+  repeated NodeConfigSnapshotItem items = 8; // 本节点已加载/监听的配置快照列表
+}
+
+//////////下面是一些结构//////////
+
+// 单个 ActorGroup 运行期统计指标
+message ActorGroupRuntimeStat {
+  string actorType = 1;     // ActorID 类型名称
+  int32 activeCount = 2;    // 当前存活实例数
+  int64 mailboxDepth = 3;   // 当前积压消息总数
+  int64 processedCount = 4; // 累计处理消息总数
+  int64 totalCostUs = 5;    // 累计消息处理耗时（微秒）
+  int64 maxCostUs = 6;      // 单条消息最大处理耗时（微秒）
+}
+
+// 单个配置中心条目的节点生效快照
+message NodeConfigSnapshotItem {
+  string namespace = 1;   // 命名空间
+  string group = 2;       // 实际生效分组（DEFAULT_GROUP 或 overrideGroup）
+  string dataId = 3;      // 配置文件名（如 debug.yml）
+  string source = 4;      // 当前生效来源：etcd | local | embed
+  string activeMd5 = 5;   // 当前生效内容 MD5
+  int64 modRevision = 6;  // etcd ModRevision（本地兜底时为 0）
+  bool hotReloadable = 7; // 是否已订阅 Watch 热更新
+  int64 lastReloadMs = 8; // 最后一次加载/热更时间戳（毫秒）
+  string lastError = 9;   // 最近一次热更解析/校验失败原因（正常为空）
+}

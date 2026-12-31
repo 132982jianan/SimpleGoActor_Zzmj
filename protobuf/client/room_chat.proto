@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package simplegoactor.client;
+
+option go_package = "simplegoactor/server/common/proto/clientpb;clientpb";
+
+import "client/error.proto";
+
+// 发送牌桌自由文字聊天请求
+message RoomChatReq {
+  string content = 1; // 聊天文本（1 ~ 128 字符）
+}
+message RoomChatResp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 牌桌自由文字聊天广播推送
+message RoomChatPush {
+  int64 senderId = 1;  // 发送者玩家 ID
+  int32 seatIndex = 2; // 发送者座位号
+  string content = 3;  // 聊天文本
+}
+
+// 发送郑州方言快捷短语请求（对应 Luban QuickChatConfig 编号 1..9）
+message RoomQuickChatReq {
+  int32 chatId = 1; // 快捷短语配置 ID（1 ~ 9）
+}
+message RoomQuickChatResp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 牌桌快捷短语聊天广播推送
+message RoomQuickChatPush {
+  int64 senderId = 1;  // 发送者玩家 ID
+  int32 seatIndex = 2; // 发送者座位号
+  int32 chatId = 3;    // 快捷短语配置 ID
+}
+
+// 发送牌桌表情包请求（对应旧版 25 张表情 chat_face_00 ~ chat_face_24）
+message RoomEmojiReq {
+  int32 emojiId = 1; // 表情编号（0 ~ 24）
+}
+message RoomEmojiResp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 牌桌表情包广播推送
+message RoomEmojiPush {
+  int64 senderId = 1;  // 发送者玩家 ID
+  int32 seatIndex = 2; // 发送者座位号
+  int32 emojiId = 3;   // 表情编号（0 ~ 24）
+}
+
+// 发送牌桌 Web 语音消息请求（浏览器 MediaRecorder 采集 webm/opus，上限 15s / 128KB）
+message RoomVoiceReq {
+  string mimeType = 1;  // 音频 MIME 类型（如 "audio/webm;codecs=opus"）
+  bytes audioData = 2;  // 二进制音频字节载荷
+  int32 durationMs = 3; // 语音时长（毫秒）
+}
+message RoomVoiceResp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 牌桌 Web 语音消息广播推送
+message RoomVoicePush {
+  int64 senderId = 1;   // 发送者玩家 ID
+  int32 seatIndex = 2;  // 发送者座位号
+  string mimeType = 3;  // 音频 MIME 类型
+  bytes audioData = 4;  // 二进制音频字节载荷
+  int32 durationMs = 5; // 语音时长（毫秒）
+}
+
+// 发送全服世界喇叭广播请求（消耗 1 个喇叭，对应旧版 chatServer 501）
+message SendWorldSpeakerReq {
+  string content = 1; // 喇叭文本（1 ~ 50 字符）
+}
+message SendWorldSpeakerResp {
+  ErrorCode code = 1;     // 错误码（喇叭不足返回 CHAT_SPEAKER_NOT_ENOUGH）
+  int32 leftSpeakers = 2; // 扣除后剩余喇叭数量
+}
+
+// 全服世界喇叭跑马灯广播推送
+message WorldSpeakerPush {
+  int64 senderId = 1;    // 发送者玩家 ID
+  string senderName = 2; // 发送者昵称
+  string content = 3;    // 广播内容
+  int64 timestampMs = 4; // 发送时间戳（毫秒）
+}

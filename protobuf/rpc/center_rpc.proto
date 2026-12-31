@@ -1,0 +1,237 @@
+syntax = "proto3";
+
+package simplegoactor.rpc;
+
+option go_package = "simplegoactor/server/common/proto/rpcpb;rpcpb";
+
+// Center 全局协调服对外 gRPC 服务（7 档区域大厅匹配与自定房目录、全服在线路由/顶号/世界喇叭、分布式逻辑时钟）
+service CenterRpcService {
+  // 拉取 7 个区域大厅实时在线人数与配置
+  rpc GetAreaHallList(CenterGetAreaHallListAsk) returns (CenterGetAreaHallListAnswer);
+  // 玩家进入区域大厅（areaId 1..6 加入自动匹配队列；areaId 7 进入自定场并返回第 1 页房间列表）
+  rpc EnterAreaHall(CenterEnterAreaHallAsk) returns (CenterEnterAreaHallAnswer);
+  // 玩家离开区域大厅或取消匹配排队
+  rpc LeaveAreaHall(CenterLeaveAreaHallAsk) returns (CenterLeaveAreaHallAnswer);
+  // 分页查询第 7 档自定房列表
+  rpc ListCustomRooms(CenterListCustomRoomsAsk) returns (CenterListCustomRoomsAnswer);
+  // 为第 7 档自定房分配全局唯一 6 位房号并挑选低负载 Room 节点
+  rpc AllocCustomRoom(CenterAllocCustomRoomAsk) returns (CenterAllocCustomRoomAnswer);
+  // 根据 6 位房间号查询所在 Room 节点与元数据
+  rpc QueryRoomRoute(CenterQueryRoomRouteAsk) returns (CenterQueryRoomRouteAnswer);
+  // 房间人数、房主或开局状态变化后异步上报 Center 刷新自定房目录并广播未入房玩家
+  rpc UpdateRoomMeta(CenterUpdateRoomMetaAsk) returns (CenterUpdateRoomMetaAnswer);
+  // 房间销毁后释放 6 位房间号路由与负载计数
+  rpc ReleaseRoomRoute(CenterReleaseRoomRouteAsk) returns (CenterReleaseRoomRouteAnswer);
+  // 供 Insight 后台分页查询全服活跃房间目录列表
+  rpc ListActiveRooms(CenterListActiveRoomsAsk) returns (CenterListActiveRoomsAnswer);
+  // 玩家在某 Game 节点登录占位（若已在其他 Game 节点在线则返回旧节点 ID 供互踢）
+  rpc RegisterOnlinePlayer(CenterRegisterOnlineAsk) returns (CenterRegisterOnlineAnswer);
+  // 玩家下线或会话断开注销在线占位（带 sessionId 幂等校验防止误删新连接）
+  rpc UnregisterOnlinePlayer(CenterUnregisterOnlineAsk) returns (CenterUnregisterOnlineAnswer);
+  // 按 playerId 查询玩家当前所在 Game 节点 ID（供 Insight 充扣资产、踢下线等跨节点寻址）
+  rpc QueryOnlinePlayer(CenterQueryOnlineAsk) returns (CenterQueryOnlineAnswer);
+  // 全服世界喇叭广播（由 Center 扇出异步推送至全部在线 Game 节点）
+  rpc BroadcastWorldSpeaker(CenterBroadcastWorldSpeakerAsk) returns (CenterBroadcastWorldSpeakerAnswer);
+  // 管理员快进或重置全集群逻辑时钟并广播至所有在线节点
+  rpc SyncClockAdvance(CenterSyncClockAdvanceAsk) returns (CenterSyncClockAdvanceAnswer);
+  // 获取集群当前全局逻辑时钟偏移（各节点启服拉取）
+  rpc GetClockOffset(CenterGetClockOffsetAsk) returns (CenterGetClockOffsetAnswer);
+}
+
+// 获取 7 个区域大厅实时状态请求
+message CenterGetAreaHallListAsk {
+}
+message CenterGetAreaHallListAnswer {
+  bool ok = 1;                // 是否成功
+  bytes areaHallListRaw = 2;  // 序列化 clientpb.GetAreaHallListResp（仅取 areas）
+}
+
+// 进入区域大厅请求
+message CenterEnterAreaHallAsk {
+  int32 areaId = 1;          // 区域 ID（1..7）
+  int64 playerId = 2;        // 玩家 ID
+  string nickname = 3;       // 昵称
+  int32 sex = 4;             // 性别
+  string headImgUrl = 5;     // 头像 URL
+  string clientIp = 6;       // 客户端 IP
+  int64 coins = 7;           // 当前金币快照
+  int32 gameNodeId = 8;      // 玩家所在 Game 节点 ID
+}
+message CenterEnterAreaHallAnswer {
+  bool ok = 1;                 // 是否成功
+  int32 errorCode = 2;         // clientpb.ErrorCode
+  bytes customRoomPageRaw = 3; // 仅 areaId=7 时返回序列化 clientpb.CustomRoomPageData
+}
+
+// 离开区域大厅/取消匹配排队请求
+message CenterLeaveAreaHallAsk {
+  int64 playerId = 1;   // 玩家 ID
+  int32 areaId = 2;     // 可选指定离开的区域（0 表示自动查找当前所在区域）
+  int32 gameNodeId = 3; // 玩家所在 Game 节点 ID
+}
+message CenterLeaveAreaHallAnswer {
+  bool ok = 1;               // 是否成功
+  bytes areaHallListRaw = 2; // 最新 7 场次人数
+}
+
+// 分页查询第 7 档自定房列表请求
+message CenterListCustomRoomsAsk {
+  int32 page = 1;     // 页码（1 起）
+  int32 pageSize = 2; // 每页数量（默认 6）
+}
+message CenterListCustomRoomsAnswer {
+  bool ok = 1;                 // 是否成功
+  bytes customRoomPageRaw = 2; // 序列化 clientpb.CustomRoomPageData
+}
+
+// 申请分配自定房 6 位房号并选定承载 Room 节点
+message CenterAllocCustomRoomAsk {
+  int64 ownerId = 1;      // 房主玩家 ID
+  string ownerName = 2;   // 房主昵称
+  int32 ownerSex = 3;     // 房主性别
+  string ownerAvatar = 4; // 房主头像
+  int64 baseMoney = 5;    // 自定底分
+  bool locked = 6;        // 是否设置了密码
+}
+message CenterAllocCustomRoomAnswer {
+  bool ok = 1;          // 是否分配成功
+  int32 errorCode = 2;  // 失败错误码
+  string roomId = 3;    // 全局唯一 6 位房间号
+  string roomUuid = 4;  // 全局唯一房间 UUID
+  int32 roomNodeId = 5; // 分配的目标 Room 节点 ID
+}
+
+// 查询房间所在 Room 节点路由
+message CenterQueryRoomRouteAsk {
+  string roomId = 1; // 6 位房间号
+}
+message CenterQueryRoomRouteAnswer {
+  bool found = 1;       // 是否找到活跃房间
+  string roomId = 2;    // 6 位房间号
+  string roomUuid = 3;  // 房间 UUID
+  int32 roomNodeId = 4; // 目标 Room 节点 ID
+  int32 areaId = 5;     // 所属场次 ID（1..7）
+  int64 baseMoney = 6;  // 底分
+}
+
+// 异步更新自定房元数据（人数/房主/开局状态）
+message CenterUpdateRoomMetaAsk {
+  string roomId = 1;      // 6 位房间号
+  string roomUuid = 2;    // 房间 UUID
+  int64 ownerId = 3;      // 当前房主 ID
+  string ownerName = 4;   // 当前房主昵称
+  int32 ownerSex = 5;     // 当前房主性别
+  string ownerAvatar = 6; // 当前房主头像
+  int32 playerCount = 7;  // 当前座位数（1..4）
+  bool playing = 8;       // 是否牌局进行中
+}
+message CenterUpdateRoomMetaAnswer {
+  bool ok = 1; // 是否处理成功
+}
+
+// 释放房间路由登记
+message CenterReleaseRoomRouteAsk {
+  string roomId = 1;    // 6 位房间号
+  string roomUuid = 2;  // 房间 UUID（幂等防误删同名新房）
+  int32 roomNodeId = 3; // 所在 Room 节点 ID
+  int32 areaId = 4;     // 所属区域 ID
+}
+message CenterReleaseRoomRouteAnswer {
+  bool ok = 1; // 是否释放成功
+}
+
+// 分页查询活跃房间目录请求
+message CenterListActiveRoomsAsk {
+  int32 page = 1;     // 页码（1 起）
+  int32 pageSize = 2; // 每页条数
+  string roomId = 3;  // 可选按 6 位房号精确过滤
+  int32 areaId = 4;   // 可选按场次过滤（0 表示全部）
+}
+message CenterListActiveRoomsAnswer {
+  int32 total = 1;                        // 全服活跃房间总数
+  repeated ActiveRoomRouteItem items = 2; // 当前页房间目录列表
+}
+
+// 玩家上线登记全局在线路由请求
+message CenterRegisterOnlineAsk {
+  string accountKey = 1; // 全局账号键（"{loginType}:{loginName}"）
+  int64 playerId = 2;    // 玩家 ID（未创角前可为 0）
+  int32 gameNodeId = 3;  // 本次登录所在的 Game 节点 ID
+  int64 sessionId = 4;   // 本次连接会话 ID
+}
+message CenterRegisterOnlineAnswer {
+  bool ok = 1;             // 是否登记成功
+  bool hadOldSession = 2;  // 是否存在旧在线连接需要互踢
+  int32 oldGameNodeId = 3; // 旧连接所在 Game 节点 ID
+  int64 oldSessionId = 4;  // 旧连接会话 ID
+  int64 oldPlayerId = 5;   // 旧连接绑定玩家 ID
+}
+
+// 玩家下线注销全局在线路由请求
+message CenterUnregisterOnlineAsk {
+  string accountKey = 1; // 全局账号键
+  int64 playerId = 2;    // 玩家 ID
+  int32 gameNodeId = 3;  // Game 节点 ID
+  int64 sessionId = 4;   // 会话 ID（仅与当前记录一致时注销）
+}
+message CenterUnregisterOnlineAnswer {
+  bool ok = 1; // 是否处理成功
+}
+
+// 按玩家 ID 或账号键查询在线路由请求
+message CenterQueryOnlineAsk {
+  int64 playerId = 1;    // 目标玩家 ID（0 时按 accountKey 查）
+  string accountKey = 2; // 可选账号键
+}
+message CenterQueryOnlineAnswer {
+  bool online = 1;       // 是否在线
+  int64 playerId = 2;    // 玩家 ID
+  string accountKey = 3; // 账号键
+  int32 gameNodeId = 4;  // 当前所在 Game 节点 ID
+  int64 sessionId = 5;   // 当前会话 ID
+}
+
+// 全服世界喇叭广播请求
+message CenterBroadcastWorldSpeakerAsk {
+  int64 senderId = 1;    // 发送者玩家 ID
+  string senderName = 2; // 发送者昵称
+  string content = 3;    // 喇叭文本
+  int64 timestampMs = 4; // 发送时间戳（毫秒）
+}
+message CenterBroadcastWorldSpeakerAnswer {
+  bool ok = 1; // 是否受理广播
+}
+
+// GM 快进或重置全集群逻辑时钟
+message CenterSyncClockAdvanceAsk {
+  int64 deltaMs = 1;  // 快进毫秒数
+  bool resetZero = 2; // true=重置时钟偏移为 0
+}
+message CenterSyncClockAdvanceAnswer {
+  bool ok = 1;            // 是否成功
+  int64 offsetMs = 2;     // 最新偏移量（毫秒）
+  int64 serverTimeMs = 3; // 最新逻辑时间戳（毫秒）
+}
+
+// 拉取集群当前全局逻辑时钟偏移
+message CenterGetClockOffsetAsk {
+}
+message CenterGetClockOffsetAnswer {
+  int64 offsetMs = 1;     // 当前偏移量（毫秒）
+  int64 serverTimeMs = 2; // 当前逻辑时间戳（毫秒）
+}
+
+//////////下面是一些结构//////////
+
+// 活跃房间目录条目（Insight 后台展示用）
+message ActiveRoomRouteItem {
+  string roomId = 1;     // 6 位房间号
+  string roomUuid = 2;   // 房间 UUID
+  int32 roomNodeId = 3;  // 所在 Room 节点 ID
+  int32 areaId = 4;      // 所属场次 ID（1..6=匹配场, 7=自定房）
+  int64 baseMoney = 5;   // 底分
+  int64 ownerId = 6;     // 房主玩家 ID
+  int32 playerCount = 7; // 当前人数
+  bool playing = 8;      // 是否正在对局中
+  int64 createdAt = 9;   // 创建时间戳（毫秒）
+}

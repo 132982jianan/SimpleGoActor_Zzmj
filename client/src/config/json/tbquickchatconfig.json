@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "content": "老师儿，你这牌打类可不咋高级啊！",
+    "soundFile": "fix_msg_1.mp3"
+  },
+  {
+    "id": 2,
+    "content": "别墨迹了，我钓混了，哈哈哈~~~",
+    "soundFile": "fix_msg_2.mp3"
+  },
+  {
+    "id": 3,
+    "content": "先打北不吃亏。",
+    "soundFile": "fix_msg_3.mp3"
+  },
+  {
+    "id": 4,
+    "content": "宁挨千刀剐，不胡头一把。",
+    "soundFile": "fix_msg_4.mp3"
+  },
+  {
+    "id": 5,
+    "content": "太背了，这牌没法治了。",
+    "soundFile": "fix_msg_5.mp3"
+  },
+  {
+    "id": 6,
+    "content": "别吵吵了，专心玩游戏呗！",
+    "soundFile": "fix_msg_6.mp3"
+  },
+  {
+    "id": 7,
+    "content": "再赢一把就够兑奖了，你们抓紧时间输钱！",
+    "soundFile": "fix_msg_7.mp3"
+  },
+  {
+    "id": 8,
+    "content": "我咋老起混呢，手气太壮了！",
+    "soundFile": "fix_msg_8.mp3"
+  },
+  {
+    "id": 9,
+    "content": "多少局了一把没开胡，让赢一把吧！",
+    "soundFile": "fix_msg_9.mp3"
+  }
+]

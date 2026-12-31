@@ -1,0 +1,5 @@
+allow_debug_login: true
+allow_room_bot: true
+protocol_detail_log_enable: false
+protocol_detail_log_size: 1024
+room_debug_log_enable: false

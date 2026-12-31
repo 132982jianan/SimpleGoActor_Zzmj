@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package simplegoactor.client;
+
+option go_package = "simplegoactor/server/common/proto/clientpb;clientpb";
+
+import "client/common.proto";
+import "client/error.proto";
+
+// 心跳请求（客户端每 5 秒发送一次）
+message HeartReq {
+  int64 clientTime = 1; // 客户端时间戳（毫秒）
+}
+message HeartResp {
+  ErrorCode code = 1;   // 错误码
+  int64 serverTime = 2; // 服务端逻辑时间戳（毫秒）
+}
+
+// 角色登录请求（通过 Portal /api/login 鉴权获取 token 与 game WS 地址后发送）
+message PlayerLoginReq {
+  LoginType loginType = 1; // 登录方式（LOGIN_TYPE_DEBUG / LOGIN_TYPE_WX）
+  string loginName = 2;    // 登录账号名（Wx 为唯一 OpenID）
+  string token = 3;        // Portal 签发的短期签名票据
+}
+message PlayerLoginResp {
+  ErrorCode code = 1;      // 错误码
+  bool needCreateRole = 2; // true 表示首次登录尚未建角，客户端需跳转创角页
+  PlayerBrief brief = 3;   // 玩家档案（未建角时为空）
+  string activeRoomId = 4; // 当前未结束的 6 位房间号（非空时客户端自动触发断线重连进房）
+  int64 serverTimeMs = 5;  // 服务端当前逻辑时间戳（毫秒）
+}
+
+// 首次登录创建角色请求
+message CreateRoleReq {
+  string nickname = 1; // 角色昵称（1~16 字符）
+  int32 sex = 2;       // 性别（1=男 2=女）
+}
+message CreateRoleResp {
+  ErrorCode code = 1;    // 错误码
+  PlayerBrief brief = 2; // 新创建的角色档案（含初始金币 10000 与初始喇叭）
+}
+
+// 玩家主档摘要推送
+message PlayerInfoPush {
+  PlayerBrief brief = 1;  // 玩家最新档案
+  int64 serverTimeMs = 2; // 当前逻辑时间戳（毫秒）
+}
+
+// 账号被顶号/封禁/停服踢下线推送
+message AccountKickedPush {
+  LogoutReason reason = 1; // 踢出原因
+  string message = 2;      // 提示文案
+}
+
+// 分布式逻辑时钟同步推送
+message ClockSyncPush {
+  int64 serverTimeMs = 1; // 最新服务端逻辑时间戳（毫秒）
+  int64 offsetMs = 2;     // 当前逻辑时钟偏移量（毫秒）
+}
+
+//////////下面是一些结构//////////
+
+// 账号登出/踢下线原因
+enum LogoutReason {
+  LOGOUT_REASON_NONE = 0;       // 未指定
+  LOGOUT_OTHER_LOGIN = 1;       // 账号在其他设备登录被顶号（支持跨 Game 节点互踢）
+  LOGOUT_SERVER_SHUTDOWN = 2;   // 服务器停服维护
+  LOGOUT_HEARTBEAT_TIMEOUT = 3; // 心跳超时断开
+  LOGOUT_ADMIN_KICK = 4;        // 管理员在 Insight 后台踢下线或封禁
+}

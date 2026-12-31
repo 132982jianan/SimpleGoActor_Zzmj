@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package simplegoactor.client;
+
+option go_package = "simplegoactor/server/common/proto/clientpb;clientpb";
+
+// 客户端消息ID定义：Req 为奇数，Resp 和 Push 为偶数
+enum MsgId {
+  MSG_ID_NONE = 0;                   // 占位值
+
+  // ==================== 1. 登录、创角与基础心跳（101 - 149） ====================
+  HEART_REQ = 101;                   // 心跳请求
+  HEART_RESP = 102;                  // 心跳响应
+  PLAYER_LOGIN_REQ = 103;            // 角色登录请求（LoginType + LoginName + Portal 签发 Token）
+  PLAYER_LOGIN_RESP = 104;           // 角色登录响应（返回是否需创角、玩家档案、活跃房间号）
+  CREATE_ROLE_REQ = 105;             // 首次登录创建角色请求（昵称与性别）
+  CREATE_ROLE_RESP = 106;            // 首次登录创建角色响应
+
+  PLAYER_INFO_PUSH = 130;            // 玩家主档摘要推送
+  ACCOUNT_KICKED_PUSH = 132;         // 账号被顶号/封禁/停服踢下线推送
+  CLOCK_SYNC_PUSH = 134;             // 分布式逻辑时钟同步推送
+
+  // ==================== 2. 大厅选场、自定房、商城与战绩回放（201 - 299） ====================
+  GET_PLAYER_STATUS_REQ = 201;       // 刷新玩家金币/大洋/喇叭与当前场次/房号请求
+  GET_PLAYER_STATUS_RESP = 202;      // 刷新玩家金币/大洋/喇叭与当前场次/房号响应
+  CREATE_CUSTOM_ROOM_REQ = 203;      // 自定场创建自定房请求（指定底分与可选密码，对应旧版 2503）
+  CREATE_CUSTOM_ROOM_RESP = 204;     // 自定场创建自定房响应（房主自动入座 0 号位）
+  ENTER_CUSTOM_ROOM_REQ = 205;       // 加入指定自定房请求（房号 + 密码，对应旧版 2504）
+  ENTER_CUSTOM_ROOM_RESP = 206;      // 加入指定自定房响应（返回房间快照）
+  RECONNECT_ROOM_REQ = 207;          // 断线重连恢复进行中房间请求（对应旧版 2500 重连分支）
+  RECONNECT_ROOM_RESP = 208;         // 断线重连恢复房间响应（紧随推送 RoomGameSyncPush）
+  GET_HISTORY_LIST_REQ = 209;        // 查询玩家最近对局战绩列表请求（最多 20 条）
+  GET_HISTORY_LIST_RESP = 210;       // 查询玩家最近对局战绩列表响应
+  GET_ROOM_GAMES_REQ = 211;          // 查询指定房间内各小局战绩列表请求
+  GET_ROOM_GAMES_RESP = 212;         // 查询指定房间内各小局战绩列表响应
+  GET_GAME_REPLAY_REQ = 213;         // 查询指定小局完整录像回放数据请求
+  GET_GAME_REPLAY_RESP = 214;        // 查询指定小局完整录像回放数据响应
+  GET_AREA_HALL_LIST_REQ = 215;      // 获取 7 个区域大厅实时人数与底分配置请求（对应旧版 2500）
+  GET_AREA_HALL_LIST_RESP = 216;     // 获取 7 个区域大厅实时人数与底分配置响应
+  ENTER_AREA_HALL_REQ = 217;         // 进入区域大厅请求（1~6 进匹配队列，7 进自定场，对应旧版 2501）
+  ENTER_AREA_HALL_RESP = 218;        // 进入区域大厅响应（自定场直接返回第 1 页房间列表）
+  LEAVE_AREA_HALL_REQ = 219;         // 离开区域大厅/取消匹配排队请求（对应旧版 2502）
+  LEAVE_AREA_HALL_RESP = 220;        // 离开区域大厅/取消匹配排队响应（返回最新 7 场次人数）
+  LIST_CUSTOM_ROOMS_REQ = 221;       // 分页刷新自定房列表请求（每页 6 间，对应旧版 2512）
+  LIST_CUSTOM_ROOMS_RESP = 222;      // 分页刷新自定房列表响应
+  GET_MALL_INFO_REQ = 223;           // 进入商城查询商品列表与当前金币/大洋/喇叭请求（对应旧版 2513）
+  GET_MALL_INFO_RESP = 224;          // 进入商城查询商品列表与余额响应
+  BUY_MALL_GOOD_REQ = 225;           // 消耗大洋购买金币与赠送喇叭请求（对应旧版 2514）
+  BUY_MALL_GOOD_RESP = 226;          // 购买商城商品响应
+
+  PLAYER_CURRENCY_PUSH = 280;        // 玩家金币/大洋/喇叭实时变动推送（牌局结算、商城购买、后台调整）
+  DAILY_RELIEF_PUSH = 282;           // 每日破产救济金发放推送（金币 < 800 送 2000，日限 2 次，对应旧版 2486）
+  AREA_HALL_LIST_PUSH = 284;         // 大厅 7 个区域在线人数实时刷新推送（对应旧版 2987）
+  CUSTOM_ROOM_LIST_PUSH = 286;       // 自定场未入房玩家收到的房间列表变更推送（对应旧版 2998）
+  MATCH_ROOM_ASSIGNED_PUSH = 288;    // 金币匹配场凑满 4 人自动配桌成功入房推送
+
+  // ==================== 3. 郑州麻将牌桌核心玩法与托管（301 - 410） ====================
+  ROOM_READY_REQ = 301;              // 玩家切换准备/取消准备请求（对应旧版 2506）
+  ROOM_READY_RESP = 302;             // 玩家切换准备/取消准备响应
+  ROOM_ROLL_DICE_1_REQ = 303;        // 庄家第 1 次掷骰子请求（确定抓牌方位，对应旧版 2507）
+  ROOM_ROLL_DICE_1_RESP = 304;       // 庄家第 1 次掷骰子响应
+  ROOM_ROLL_DICE_2_REQ = 305;        // 指定方位玩家第 2 次掷骰子请求（确定开牌位，对应旧版 2508）
+  ROOM_ROLL_DICE_2_RESP = 306;       // 指定方位玩家第 2 次掷骰子响应
+  ROOM_CHU_PAI_REQ = 307;            // 出牌请求（tile 0 ~ 33，对应旧版 2509 act=mj）
+  ROOM_CHU_PAI_RESP = 308;           // 出牌响应
+  ROOM_PENG_REQ = 309;               // 碰牌请求（对应旧版 2510 act=peng）
+  ROOM_PENG_RESP = 310;              // 碰牌响应
+  ROOM_GANG_REQ = 311;               // 杠牌请求（暗杠/补杠/点杠，对应旧版 2509/2510 act=gang）
+  ROOM_GANG_RESP = 312;              // 杠牌响应
+  ROOM_HU_REQ = 313;                 // 自摸胡牌请求（仅自摸，对应旧版 2509 act=hu）
+  ROOM_HU_RESP = 314;                // 自摸胡牌响应
+  ROOM_GUO_REQ = 315;                // 过牌请求（放弃当前碰/杠/自摸提示，对应旧版 2509/2510 act=guo）
+  ROOM_GUO_RESP = 316;               // 过牌响应
+  ROOM_LEAVE_REQ = 317;              // 未开局退出房间请求（对应旧版 2505）
+  ROOM_LEAVE_RESP = 318;             // 未开局退出房间响应
+  ROOM_TRUSTEE_REQ = 319;            // 手动开启/取消托管请求（对应旧版 2511）
+  ROOM_TRUSTEE_RESP = 320;           // 手动开启/取消托管响应
+
+  ROOM_SEAT_JOINED_PUSH = 350;       // 玩家入座/房主变更/4座位基础状态同步推送（对应旧版 2999）
+  ROOM_SEAT_LEFT_PUSH = 352;         // 玩家离座或因金币不足被踢出推送（附原因与新房主）
+  ROOM_SEAT_STATE_PUSH = 354;        // 座位在线/离线状态变更推送
+  ROOM_SEAT_READY_PUSH = 356;        // 座位准备/取消准备状态变更推送
+  ROOM_DISMISSED_PUSH = 358;         // 管理员在 Insight 后台强解房间通知推送
+  ROOM_GAME_BEGIN_PUSH = 362;        // 单局开始与通知庄家掷第 1 次骰子推送（对应旧版 2997）
+  ROOM_DICE_1_PUSH = 364;            // 第 1 次双骰子点数结果广播推送（对应旧版 2996）
+  ROOM_DICE_2_WAIT_PUSH = 366;       // 通知指定方位玩家掷第 2 次骰子推送（对应旧版 2995）
+  ROOM_DICE_2_PUSH = 368;            // 第 2 次双骰子点数结果广播推送（对应旧版 2994）
+  ROOM_DEAL_PUSH = 370;              // 发牌推送：定向下发己方手牌 + 明牌 fanTile + 混牌 hunTile（对应旧版 2993）
+  ROOM_MJ_COUNT_PUSH = 380;          // 牌墙剩余常规牌张数与杠补牌张数推送
+  ROOM_TURN_PUSH = 382;              // 当前出牌轮次与 15 秒倒计时广播推送（对应旧版 2992）
+  ROOM_MO_PAI_PUSH = 384;            // 己方摸牌或杠后补牌定向推送（对应旧版 2992 newMj）
+  ROOM_CHU_PAI_NOTIFY_PUSH = 386;    // 某座位出牌广播推送（对应旧版 2991 act=mj）
+  ROOM_ACTION_PUSH = 388;            // 可执行碰/杠/自摸胡操作提示定向推送
+  ROOM_PENG_NOTIFY_PUSH = 390;       // 碰牌广播推送（含被碰座位，对应旧版 2991 act=peng）
+  ROOM_GANG_NOTIFY_PUSH = 394;       // 杠牌广播推送（暗杠/点杠/补杠与目标座位，对应旧版 2991 act=gang）
+  ROOM_HU_PUSH = 396;                // 自摸胡牌广播推送（对应旧版 2991 act=hu）
+  ROOM_GUO_RESULT_PUSH = 400;        // 己方点击「过」后的确认推送（关闭操作栏）
+  ROOM_TRUSTEE_PUSH = 402;           // 某座位进入或取消托管广播推送（对应旧版 2990）
+  ROOM_ROUND_OVER_PUSH = 404;        // 小局结算推送（自摸结算含 4% 抽水与杠统计 / 荒庄流局，对应旧版 2989/2988）
+  ROOM_GAME_SYNC_PUSH = 406;         // 断线重连全量牌局快照同步推送（支持任意阶段重连）
+
+  // ==================== 4. 房内聊天、语音与全服世界喇叭（451 - 490） ====================
+  ROOM_CHAT_REQ = 451;               // 发送牌桌自由文字聊天请求
+  ROOM_CHAT_RESP = 452;              // 发送牌桌自由文字聊天响应
+  ROOM_QUICK_CHAT_REQ = 453;         // 发送郑州方言快捷短语聊天请求（1..9）
+  ROOM_QUICK_CHAT_RESP = 454;        // 发送郑州方言快捷短语聊天响应
+  ROOM_EMOJI_REQ = 455;              // 发送牌桌表情包请求（0..24，对应旧版 25 张表情）
+  ROOM_EMOJI_RESP = 456;             // 发送牌桌表情包响应
+  ROOM_VOICE_REQ = 457;              // 发送牌桌 Web 语音消息请求
+  ROOM_VOICE_RESP = 458;             // 发送牌桌 Web 语音消息响应
+  SEND_WORLD_SPEAKER_REQ = 459;      // 发送全服世界喇叭广播请求（扣 1 个喇叭，对应旧版 501）
+  SEND_WORLD_SPEAKER_RESP = 460;     // 发送全服世界喇叭广播响应
+
+  ROOM_CHAT_PUSH = 480;              // 牌桌自由文字聊天广播推送
+  ROOM_QUICK_CHAT_PUSH = 482;        // 牌桌快捷短语聊天广播推送
+  ROOM_EMOJI_PUSH = 484;             // 牌桌表情包广播推送
+  ROOM_VOICE_PUSH = 486;             // 牌桌 Web 语音消息广播推送
+  WORLD_SPEAKER_PUSH = 488;          // 全服世界喇叭跑马灯广播推送
+}

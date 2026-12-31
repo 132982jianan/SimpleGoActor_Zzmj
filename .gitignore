@@ -1,0 +1,40 @@
+# Deploy runtime volumes, compiled binaries & local env overrides
+deploy/data/
+
+# Go build, test & coverage artifacts
+server/bin/
+server/gameserver
+server/*.exe
+*.test
+*.out
+coverage.html
+
+# Frontend dependencies, builds & local env (Vue 3 Client + Insight Admin)
+client/node_modules/
+client/dist/
+client/.vite/
+client/*.local
+server/insight_admin/node_modules/
+server/insight_admin/dist/
+server/insight_admin/.vite/
+server/insight_admin/*.local
+*.tsbuildinfo
+
+# Excel / Luban temporary lock & cache files
+**/~$*.xlsx
+excel/Tools/Luban/cache/
+
+# Logs & temporary files
+*.log
+*.tmp
+logs/
+tmp/
+
+# IDE & OS metadata
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

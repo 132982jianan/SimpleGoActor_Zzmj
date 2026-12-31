@@ -1,0 +1,314 @@
+syntax = "proto3";
+
+package simplegoactor.client;
+
+option go_package = "simplegoactor/server/common/proto/clientpb;clientpb";
+
+import "client/common.proto";
+import "client/error.proto";
+
+// 玩家准备/取消准备请求（仅在 ROOM_PHASE_IDLE 有效，对应旧版 2506）
+message RoomReadyReq {
+  bool ready = 1; // true=准备, false=取消准备
+}
+message RoomReadyResp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 庄家第 1 次掷骰子请求（ROOM_PHASE_DICE_1，对应旧版 2507）
+message RoomRollDice1Req {
+}
+message RoomRollDice1Resp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 指定方位玩家第 2 次掷骰子请求（ROOM_PHASE_DICE_2，对应旧版 2508）
+message RoomRollDice2Req {
+}
+message RoomRollDice2Resp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 出牌请求（tile 范围 0 ~ 33，对应旧版 2509 act=mj）
+message RoomChuPaiReq {
+  int32 tile = 1; // 打出的牌 ID（0 ~ 33）
+}
+message RoomChuPaiResp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 碰牌请求（对应旧版 2510 act=peng）
+message RoomPengReq {
+}
+message RoomPengResp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 杠牌请求（支持暗杠/补杠/点杠；多杠候选时显式指定 tile）
+message RoomGangReq {
+  int32 tile = 1; // 要杠的牌 ID（0 ~ 33）
+}
+message RoomGangResp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 自摸胡牌请求（郑州麻将仅支持自摸胡，对应旧版 2509 act=hu）
+message RoomHuReq {
+}
+message RoomHuResp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 过牌请求（放弃当前碰/杠/自摸提示，对应旧版 2509/2510 act=guo）
+message RoomGuoReq {
+}
+message RoomGuoResp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 未开局退出房间请求（仅在 ROOM_PHASE_IDLE 有效，对应旧版 2505）
+message RoomLeaveReq {
+}
+message RoomLeaveResp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 手动开启/取消托管请求（对应旧版 2511）
+message RoomTrusteeReq {
+  bool enable = 1; // true=开启托管, false=取消托管
+}
+message RoomTrusteeResp {
+  ErrorCode code = 1; // 错误码
+}
+
+// 玩家入座/房主变更/座位列表刷新推送（对应旧版 2999）
+message RoomSeatJoinedPush {
+  RoomSeatInfo seat = 1; // 入座或更新后的座位信息
+  int64 ownerId = 2;     // 当前房主 ID
+  int32 bankerSeat = 3;  // 当前庄家座位号
+}
+
+// 玩家离座或被踢出推送（未开局退出 / 局后金币不足 / 离线清理）
+message RoomSeatLeftPush {
+  int32 seatIndex = 1;        // 离座座位号
+  int64 playerId = 2;         // 离座玩家 ID
+  SeatLeaveReason reason = 3; // 离座原因
+  int64 newOwnerId = 4;       // 若房主变更则为新房主 ID
+  int32 newBankerSeat = 5;    // 若庄家变更则为新庄家座位号
+}
+
+// 座位在线/离线状态变更推送
+message RoomSeatStatePush {
+  int64 playerId = 1;  // 玩家 ID
+  int32 seatIndex = 2; // 座位号
+  bool online = 3;     // true=上线, false=离线
+}
+
+// 座位准备状态变更推送
+message RoomSeatReadyPush {
+  int64 playerId = 1;  // 玩家 ID
+  int32 seatIndex = 2; // 座位号
+  bool ready = 3;      // true=已准备, false=取消准备
+}
+
+// 管理员强解或房间异常关闭通知推送
+message RoomDismissedPush {
+  string roomId = 1; // 房间号
+  string reason = 2; // 解散原因文案
+}
+
+// 单局开始并通知庄家掷第 1 次骰子推送（对应旧版 2997）
+message RoomGameBeginPush {
+  int32 numOfGames = 1;   // 本桌当前局数（1 起）
+  int32 bankerSeat = 2;   // 本局庄家座位号（0 ~ 3）
+  int32 countdownSec = 3; // 掷骰等待倒计时（默认 8 秒）
+}
+
+// 第 1 次双骰子结果广播推送（随后展示 3 秒动画，对应旧版 2996）
+message RoomDice1Push {
+  int32 bankerSeat = 1; // 掷骰庄家座位号
+  int32 dice1 = 2;      // 第 1 颗骰子点数（1 ~ 6）
+  int32 dice2 = 3;      // 第 2 颗骰子点数（1 ~ 6）
+}
+
+// 通知指定方位玩家掷第 2 次骰子推送（对应旧版 2995）
+message RoomDice2WaitPush {
+  int32 rollSeat = 1;     // 轮到掷第 2 次骰子的座位号（(bankerSeat + d1 + d2 - 1) % 4）
+  int32 countdownSec = 2; // 掷骰等待倒计时（默认 8 秒）
+}
+
+// 第 2 次双骰子结果广播推送（随后展示 3 秒动画，对应旧版 2994）
+message RoomDice2Push {
+  int32 rollSeat = 1; // 掷第 2 次骰子的座位号
+  int32 dice1 = 2;    // 第 1 颗骰子点数（1 ~ 6）
+  int32 dice2 = 3;    // 第 2 颗骰子点数（1 ~ 6）
+}
+
+// 发牌推送：定向下发己方起手手牌及明牌/混牌（随后展示 3 秒发牌动画，对应旧版 2993）
+message RoomDealPush {
+  repeated int32 holds = 1; // 己方起手手牌（庄家 14 张，闲家 13 张，牌 ID 0 ~ 33）
+  int32 fanTile = 2;        // 本局翻出的明牌 ID（lastMjs[0]）
+  int32 hunTile = 3;        // 本局混牌/癞子 ID（按同花色顺位 +1 计算）
+  int32 remainNormal = 4;   // 剩余常规摸牌张数（初始 69）
+  int32 remainGang = 5;     // 剩余杠后补牌张数（初始 12）
+}
+
+// 牌墙剩余张数更新推送
+message RoomMjCountPush {
+  int32 remainNormal = 1; // 剩余常规摸牌张数（firstMjs）
+  int32 remainGang = 2;   // 剩余杠后补牌张数（midMjs）
+}
+
+// 轮次变更广播推送（对应旧版 2992）
+message RoomTurnPush {
+  int64 turnPlayerId = 1; // 当前轮到出牌的玩家 ID
+  int32 turnSeat = 2;     // 当前轮到出牌的座位号（0 ~ 3）
+  int32 countdownSec = 3; // 出牌倒计时秒数（默认 15 秒，超时自动托管）
+  int32 remainNormal = 4; // 剩余常规牌张数
+  int32 remainGang = 5;   // 剩余杠补牌张数
+}
+
+// 己方摸牌或杠后补牌定向推送（对应旧版 2992 newMj）
+message RoomMoPaiPush {
+  int32 tile = 1;      // 摸到的牌 ID（0 ~ 33）
+  bool isGangDraw = 2; // true=杠后补牌, false=常规摸牌
+}
+
+// 某座位出牌广播推送（对应旧版 2991 act=mj）
+message RoomChuPaiNotifyPush {
+  int64 playerId = 1;     // 出牌玩家 ID
+  int32 seatIndex = 2;    // 出牌座位号
+  int32 tile = 3;         // 打出的牌 ID
+  bool autoByTrustee = 4; // 是否为托管自动代打
+}
+
+// 碰/杠/自摸胡操作提示定向推送（仅发给当前拥有操作权的玩家）
+message RoomActionPush {
+  int32 seatIndex = 1;          // 有操作权的座位号
+  int32 targetTile = 2;         // 触发操作的目标牌 ID（自摸/暗杠时为摸到的牌或 -1）
+  bool canPeng = 3;             // 是否可碰（仅他家出牌且非混牌）
+  bool canGang = 4;             // 是否可杠（点杠/暗杠/补杠）
+  repeated int32 gangTiles = 5; // 可杠的候选牌 ID 列表
+  bool canHu = 6;               // 是否可自摸胡（仅自己回合触发，4 混必胡或含混 3n+2）
+  int32 countdownSec = 7;       // 操作倒计时秒数（默认 15 秒）
+}
+
+// 碰牌广播推送（对应旧版 2991 act=peng）
+message RoomPengNotifyPush {
+  int64 playerId = 1;  // 碰牌玩家 ID
+  int32 seatIndex = 2; // 碰牌座位号
+  int32 fromSeat = 3;  // 被碰牌的出牌座位号（用于移除其弃牌河末尾牌）
+  int32 tile = 4;      // 碰的牌 ID
+}
+
+// 杠牌广播推送（对应旧版 2991 act=gang）
+message RoomGangNotifyPush {
+  int64 playerId = 1;    // 杠牌玩家 ID
+  int32 seatIndex = 2;   // 杠牌座位号
+  int32 fromSeat = 3;    // 被杠座位号（暗杠为 -1；点杠为放杠位；补杠为原被碰位）
+  int32 tile = 4;        // 杠的牌 ID
+  GangType gangType = 5; // 杠牌类型（暗杠/点杠/补杠）
+}
+
+// 自摸胡牌广播推送（对应旧版 2991 act=hu）
+message RoomHuPush {
+  int32 seatIndex = 1; // 自摸胡牌座位号
+  int32 huTile = 2;    // 最后自摸的牌 ID（起手天胡为 -1）
+}
+
+// 己方点击「过」后的确认推送（关闭前端操作栏）
+message RoomGuoResultPush {
+}
+
+// 某座位托管状态变更广播推送（对应旧版 2990）
+message RoomTrusteePush {
+  int64 playerId = 1;  // 玩家 ID
+  int32 seatIndex = 2; // 座位号
+  bool trustee = 3;    // true=进入托管, false=取消托管
+}
+
+// 小局结算推送（自摸胡结算含 4% 抽水与杠统计，或荒庄流局，对应旧版 2989 / 2988）
+message RoomRoundOverPush {
+  bool isHuangZhuang = 1;               // true=荒庄流局（全员 0 变动）, false=自摸胡牌结算
+  bool forceEnd = 2;                    // 是否因管理员强解结束
+  int32 winnerSeat = 3;                 // 赢家座位号（流局或强解为 -1）
+  int32 nextBankerSeat = 4;             // 下一局庄家座位号（谁胡谁坐庄，流局不变）
+  int32 fanTile = 5;                    // 本局明牌 ID
+  int32 hunTile = 6;                    // 本局混牌 ID
+  int64 baseMoney = 7;                  // 本桌底分
+  repeated RoundSeatResult results = 8; // 本小局 4 家结算明细
+}
+
+// 断线重连全量牌局同步推送（支持任意阶段与自己回合重连，修复旧版 reEnter_wait 限制）
+message RoomGameSyncPush {
+  RoomPhase phase = 1;               // 当前单局状态机阶段
+  int32 phaseRemainSec = 2;          // 当前阶段剩余倒计时（秒）
+  int32 remainNormal = 3;            // 常规牌墙剩余张数
+  int32 remainGang = 4;              // 杠补牌墙剩余张数
+  int32 bankerSeat = 5;              // 本局庄家座位号
+  int32 turnSeat = 6;                // 当前轮次座位号（未到行牌阶段为 -1）
+  int32 lastChuTile = 7;             // 桌上最近打出的牌 ID（无则为 -1）
+  int32 lastChuSeat = 8;             // 最近出牌座位号（无则为 -1）
+  DiceInfo dice1 = 9;                // 第 1 次掷骰记录（未掷为空）
+  DiceInfo dice2 = 10;               // 第 2 次掷骰记录（未掷为空）
+  int32 secondDiceSeat = 11;         // 第 2 次掷骰目标座位号（未确定为 -1）
+  int32 fanTile = 12;                // 本局明牌 ID（未发牌为 -1）
+  int32 hunTile = 13;                // 本局混牌 ID（未发牌为 -1）
+  repeated SyncSeatState seats = 14; // 固定 4 座位牌面同步数据
+  RoomActionPush pendingAction = 15; // 若本人当前有待处理的碰/杠/胡操作则附带
+}
+
+//////////下面是一些结构//////////
+
+// 骰子点数记录
+message DiceInfo {
+  int32 rollSeat = 1; // 掷骰座位号
+  int32 dice1 = 2;    // 第 1 颗点数（1 ~ 6）
+  int32 dice2 = 3;    // 第 2 颗点数（1 ~ 6）
+}
+
+// 碰牌副露记录
+message PengMeldInfo {
+  int32 tile = 1;     // 碰的牌 ID
+  int32 fromSeat = 2; // 原出牌被碰的座位号
+}
+
+// 杠牌副露记录
+message GangMeldInfo {
+  int32 tile = 1;        // 杠的牌 ID
+  GangType gangType = 2; // 暗杠 / 点杠 / 补杠
+  int32 fromSeat = 3;    // 被杠座位号（暗杠为 -1）
+}
+
+// 小局单座位结算明细
+message RoundSeatResult {
+  int32 seatIndex = 1;             // 座位号
+  int64 playerId = 2;              // 玩家 ID
+  string nickname = 3;             // 昵称
+  string headImgUrl = 4;           // 头像地址
+  bool isWinner = 5;               // 是否本局自摸赢家
+  repeated int32 holds = 6;        // 结算摊牌手牌（赢家必发，流局全员发）
+  repeated PengMeldInfo pengs = 7; // 碰牌副露列表
+  repeated GangMeldInfo gangs = 8; // 杠牌副露列表
+  int32 anGangCount = 9;           // 本局暗杠次数
+  int32 mingGangCount = 10;        // 本局明杠+补杠次数
+  int32 beiGangCount = 11;         // 本局被杠次数（含被暗杠/被点杠/被补杠）
+  int64 rawDelta = 12;             // 税前金币净输赢
+  int64 taxCoins = 13;             // 赢家 4% 台费抽水（输家为 0）
+  int64 finalDelta = 14;           // 税后实际金币变动
+  int64 afterCoins = 15;           // 结算后最新金币数
+  bool kickedLowCoins = 16;        // 是否因剩余金币 < 5x底分 将被移出房间
+}
+
+// 断线重连单座位牌面同步快照
+message SyncSeatState {
+  int32 seatIndex = 1;             // 座位号
+  int32 holdsCount = 2;            // 手牌总张数（他家渲染背面牌用）
+  repeated int32 holds = 3;        // 手牌明牌（仅本人下发，他家为空）
+  int32 drawnTile = 4;             // 仅本人手牌为 14 张时标识最新摸起单张（便于视觉分缝，无则为 -1）
+  repeated int32 folds = 5;        // 弃牌河列表
+  repeated PengMeldInfo pengs = 6; // 碰牌副露列表
+  repeated GangMeldInfo gangs = 7; // 杠牌副露列表
+  bool trustee = 8;                // 是否托管中
+  bool online = 9;                 // 是否在线
+}

@@ -1,0 +1,7 @@
+platform_id: 0
+luban_json_dir: config/json
+maintenance_notice: "服务器正在例行维护中，请稍候重试"
+min_client_version: "1.0.0"
+login_token_secret: "simplegoactor-ylmj-token-secret-2026"
+wx_app_id: ""
+wx_app_secret: ""

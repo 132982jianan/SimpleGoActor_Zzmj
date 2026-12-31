@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package simplegoactor.client;
+
+option go_package = "simplegoactor/server/common/proto/clientpb;clientpb";
+
+// 统一业务错误码（无通用 MsgErrorPush，全部由各 Resp.code 返回）
+enum ErrorCode {
+  ERROR_CODE_OK = 0;                  // 成功
+  ERROR_CODE_UNKNOWN = 1;             // 未知内部错误
+  ERROR_CODE_INVALID_PARAM = 2;       // 参数非法
+  ERROR_CODE_NOT_LOGGED_IN = 3;       // 未完成登录
+  ERROR_CODE_SERVICE_UNAVAILABLE = 4; // 远端服务暂不可用
+  ERROR_CODE_CONFIG_NOT_FOUND = 5;    // 策划配置项不存在
+
+  // ==================== 账号、登录与创角（100 - 199） ====================
+  LOGIN_INVALID_ACCOUNT = 101;        // 账号名或登录类型不合法
+  LOGIN_TOKEN_INVALID = 102;          // Portal 签发的登录票据无效或已过期
+  LOGIN_ACCOUNT_BLOCKED = 103;        // 账号或设备已被封禁
+  LOGIN_ALREADY_ONLINE = 104;         // 当前会话已登录角色
+  LOGIN_NEED_CREATE_ROLE = 105;       // 账号尚未创建角色，请先完成创角
+  ROLE_ALREADY_EXISTS = 106;          // 该账号已创建过角色
+  ROLE_NICKNAME_INVALID = 107;        // 角色昵称长度不合法或包含非法字符
+
+  // ==================== 大厅、选场、自定房、商城与战绩（200 - 299） ====================
+  LOBBY_COINS_NOT_ENOUGH = 201;       // 金币不足（低于当前场次或自定房 5x底分 准入门槛）
+  LOBBY_ALREADY_IN_ROOM = 202;        // 当前已在未结束的房间中，无法切换场次或建房/进房
+  LOBBY_NOT_IN_ROOM = 203;            // 当前不在任何房间内
+  LOBBY_ROOM_NOT_FOUND = 204;         // 房间号不存在或已销毁
+  LOBBY_ROOM_FULL = 205;              // 房间人数已满（4/4）
+  LOBBY_AREA_NOT_FOUND = 206;         // 区域大厅 ID 非法（仅支持 1..7）
+  LOBBY_AREA_FULL = 207;              // 当前区域大厅人数已达容量上限
+  LOBBY_NOT_IN_CUSTOM_AREA = 208;     // 未进入第 7 档自定场，无法创建或加入自定房
+  LOBBY_ROOM_PASSWORD_WRONG = 209;    // 自定房密码错误
+  LOBBY_BASE_MONEY_INVALID = 210;     // 自定房底分档位非法
+  LOBBY_HISTORY_NOT_FOUND = 211;      // 战绩或录像回放记录不存在
+  MALL_GOOD_NOT_FOUND = 220;          // 商城商品 ID 不存在
+  MALL_BEANS_NOT_ENOUGH = 221;        // 大洋/欢乐币不足，无法购买
+  MALL_COUNT_INVALID = 222;           // 购买数量非法
+
+  // ==================== 郑州麻将牌桌（300 - 399） ====================
+  ROOM_GAME_ALREADY_BEGAN = 301;      // 牌局已经开始，禁止退出房间或重复加入
+  ROOM_STATE_INVALID = 305;           // 当前牌桌阶段不允许执行该操作（如非掷骰阶段掷骰）
+  ROOM_NOT_YOUR_TURN = 306;           // 当前未轮到你操作或出牌
+  ROOM_INVALID_TILE = 307;            // 指定的麻将牌不在手牌中或不合法（有效范围 0..33）
+  ROOM_ACTION_NOT_AVAILABLE = 311;    // 当前无可执行的碰/杠/胡/过操作
+  ROOM_DICE_NOT_YOUR_TURN = 312;      // 当前不是轮到你掷骰子
+
+  // ==================== 聊天、表情、语音与世界喇叭（400 - 499） ====================
+  CHAT_CONTENT_INVALID = 401;         // 聊天或喇叭文本为空、超出长度限制或含屏蔽词
+  CHAT_QUICK_ID_INVALID = 402;        // 郑州方言快捷短语编号非法
+  CHAT_EMOJI_ID_INVALID = 403;        // 表情编号非法（有效范围 0..24）
+  CHAT_VOICE_INVALID = 404;           // 语音数据为空、超时长或超出体积上限
+  CHAT_SPEAKER_NOT_ENOUGH = 405;      // 喇叭数量不足，请先到商城购买
+}

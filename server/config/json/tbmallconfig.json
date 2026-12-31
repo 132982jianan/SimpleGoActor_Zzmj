@@ -1,0 +1,47 @@
+[
+  {
+    "itemId": 1,
+    "itemName": "1万铜钱",
+    "itemDetail": "消耗1大洋兑换10,000铜钱，赠1个世界喇叭",
+    "priceBeans": 1,
+    "gainCoins": 10000,
+    "bonusSpeakers": 1,
+    "allowBatch": false
+  },
+  {
+    "itemId": 2,
+    "itemName": "5万铜钱",
+    "itemDetail": "消耗5大洋兑换50,000铜钱，赠3个世界喇叭",
+    "priceBeans": 5,
+    "gainCoins": 50000,
+    "bonusSpeakers": 3,
+    "allowBatch": false
+  },
+  {
+    "itemId": 3,
+    "itemName": "10万铜钱",
+    "itemDetail": "消耗10大洋兑换100,000铜钱，赠8个世界喇叭",
+    "priceBeans": 10,
+    "gainCoins": 100000,
+    "bonusSpeakers": 8,
+    "allowBatch": false
+  },
+  {
+    "itemId": 4,
+    "itemName": "自由兑换",
+    "itemDetail": "1大洋=10,000铜钱+1喇叭，支持自定义数量购买",
+    "priceBeans": 1,
+    "gainCoins": 10000,
+    "bonusSpeakers": 1,
+    "allowBatch": true
+  },
+  {
+    "itemId": 5,
+    "itemName": "50万铜钱",
+    "itemDetail": "消耗50大洋兑换500,000铜钱，赠50个世界喇叭",
+    "priceBeans": 50,
+    "gainCoins": 500000,
+    "bonusSpeakers": 50,
+    "allowBatch": false
+  }
+]

@@ -1,0 +1,132 @@
+[
+  {
+    "id": 1,
+    "partType": 1,
+    "text": "上官"
+  },
+  {
+    "id": 2,
+    "partType": 1,
+    "text": "欧阳"
+  },
+  {
+    "id": 3,
+    "partType": 1,
+    "text": "东方"
+  },
+  {
+    "id": 4,
+    "partType": 1,
+    "text": "端木"
+  },
+  {
+    "id": 5,
+    "partType": 1,
+    "text": "独孤"
+  },
+  {
+    "id": 6,
+    "partType": 1,
+    "text": "司马"
+  },
+  {
+    "id": 7,
+    "partType": 1,
+    "text": "南宫"
+  },
+  {
+    "id": 8,
+    "partType": 1,
+    "text": "夏侯"
+  },
+  {
+    "id": 9,
+    "partType": 1,
+    "text": "诸葛"
+  },
+  {
+    "id": 10,
+    "partType": 1,
+    "text": "皇甫"
+  },
+  {
+    "id": 11,
+    "partType": 1,
+    "text": "长孙"
+  },
+  {
+    "id": 12,
+    "partType": 1,
+    "text": "宇文"
+  },
+  {
+    "id": 13,
+    "partType": 1,
+    "text": "轩辕"
+  },
+  {
+    "id": 14,
+    "partType": 1,
+    "text": "东郭"
+  },
+  {
+    "id": 15,
+    "partType": 1,
+    "text": "子车"
+  },
+  {
+    "id": 16,
+    "partType": 1,
+    "text": "东阳"
+  },
+  {
+    "id": 17,
+    "partType": 1,
+    "text": "子言"
+  },
+  {
+    "id": 18,
+    "partType": 2,
+    "text": "雀圣"
+  },
+  {
+    "id": 19,
+    "partType": 2,
+    "text": "赌侠"
+  },
+  {
+    "id": 20,
+    "partType": 2,
+    "text": "赌圣"
+  },
+  {
+    "id": 21,
+    "partType": 2,
+    "text": "稳赢"
+  },
+  {
+    "id": 22,
+    "partType": 2,
+    "text": "不输"
+  },
+  {
+    "id": 23,
+    "partType": 2,
+    "text": "好运"
+  },
+  {
+    "id": 24,
+    "partType": 2,
+    "text": "自摸"
+  },
+  {
+    "id": 25,
+    "partType": 2,
+    "text": "有钱"
+  },
+  {
+    "id": 26,
+    "partType": 2,
+    "text": "土豪"
+  }
+]

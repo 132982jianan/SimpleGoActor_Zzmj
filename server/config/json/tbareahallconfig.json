@@ -1,0 +1,67 @@
+[
+  {
+    "areaId": 1,
+    "areaType": 1,
+    "name": "试手场",
+    "baseMoney": 200,
+    "capacity": 200,
+    "customBaseOptions": []
+  },
+  {
+    "areaId": 2,
+    "areaType": 1,
+    "name": "热身场",
+    "baseMoney": 20000,
+    "capacity": 200,
+    "customBaseOptions": []
+  },
+  {
+    "areaId": 3,
+    "areaType": 1,
+    "name": "新手场",
+    "baseMoney": 50000,
+    "capacity": 200,
+    "customBaseOptions": []
+  },
+  {
+    "areaId": 4,
+    "areaType": 1,
+    "name": "贫民场",
+    "baseMoney": 100000,
+    "capacity": 200,
+    "customBaseOptions": []
+  },
+  {
+    "areaId": 5,
+    "areaType": 1,
+    "name": "专业场",
+    "baseMoney": 200000,
+    "capacity": 200,
+    "customBaseOptions": []
+  },
+  {
+    "areaId": 6,
+    "areaType": 1,
+    "name": "土豪场",
+    "baseMoney": 500000,
+    "capacity": 200,
+    "customBaseOptions": []
+  },
+  {
+    "areaId": 7,
+    "areaType": 2,
+    "name": "自定场",
+    "baseMoney": 0,
+    "capacity": 192,
+    "customBaseOptions": [
+      200,
+      1000,
+      5000,
+      20000,
+      50000,
+      100000,
+      200000,
+      500000
+    ]
+  }
+]

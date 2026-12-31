@@ -1,0 +1,1248 @@
+{
+  "my": {
+    "sheet": "/assets/mj/Z_my.png",
+    "sheetW": 512,
+    "sheetH": 1024,
+    "frames": {
+      "M_autumn.png": {
+        "x": 79,
+        "y": 886,
+        "w": 75,
+        "h": 113,
+        "rotated": false
+      },
+      "M_bamboo.png": {
+        "x": 79,
+        "y": 771,
+        "w": 75,
+        "h": 113,
+        "rotated": false
+      },
+      "M_bamboo_1.png": {
+        "x": 424,
+        "y": 656,
+        "w": 75,
+        "h": 113,
+        "rotated": false
+      },
+      "M_bamboo_2.png": {
+        "x": 309,
+        "y": 618,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_bamboo_3.png": {
+        "x": 194,
+        "y": 618,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_bamboo_4.png": {
+        "x": 79,
+        "y": 618,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_bamboo_5.png": {
+        "x": 424,
+        "y": 541,
+        "w": 75,
+        "h": 113,
+        "rotated": false
+      },
+      "M_bamboo_6.png": {
+        "x": 309,
+        "y": 541,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_bamboo_7.png": {
+        "x": 194,
+        "y": 541,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_bamboo_8.png": {
+        "x": 79,
+        "y": 541,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_bamboo_9.png": {
+        "x": 2,
+        "y": 886,
+        "w": 75,
+        "h": 113,
+        "rotated": false
+      },
+      "M_character_1.png": {
+        "x": 2,
+        "y": 771,
+        "w": 75,
+        "h": 113,
+        "rotated": false
+      },
+      "M_character_2.png": {
+        "x": 2,
+        "y": 656,
+        "w": 75,
+        "h": 113,
+        "rotated": false
+      },
+      "M_character_3.png": {
+        "x": 2,
+        "y": 541,
+        "w": 75,
+        "h": 113,
+        "rotated": false
+      },
+      "M_character_4.png": {
+        "x": 347,
+        "y": 464,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_character_5.png": {
+        "x": 232,
+        "y": 464,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_character_6.png": {
+        "x": 117,
+        "y": 464,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_character_7.png": {
+        "x": 2,
+        "y": 464,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_character_8.png": {
+        "x": 347,
+        "y": 387,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_character_9.png": {
+        "x": 232,
+        "y": 387,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_chrysanthemum.png": {
+        "x": 117,
+        "y": 387,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_dot_1.png": {
+        "x": 2,
+        "y": 387,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_dot_2.png": {
+        "x": 347,
+        "y": 310,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_dot_3.png": {
+        "x": 232,
+        "y": 310,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_dot_4.png": {
+        "x": 117,
+        "y": 310,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_dot_5.png": {
+        "x": 2,
+        "y": 310,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_dot_6.png": {
+        "x": 347,
+        "y": 233,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_dot_7.png": {
+        "x": 232,
+        "y": 233,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_dot_8.png": {
+        "x": 117,
+        "y": 233,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_dot_9.png": {
+        "x": 2,
+        "y": 233,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_green.png": {
+        "x": 347,
+        "y": 156,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_orchid.png": {
+        "x": 232,
+        "y": 156,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_plum.png": {
+        "x": 117,
+        "y": 156,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_red.png": {
+        "x": 2,
+        "y": 156,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_spring.png": {
+        "x": 347,
+        "y": 79,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_summer.png": {
+        "x": 232,
+        "y": 79,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_white.png": {
+        "x": 117,
+        "y": 79,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_wind_east.png": {
+        "x": 2,
+        "y": 79,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_wind_north.png": {
+        "x": 347,
+        "y": 2,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_wind_south.png": {
+        "x": 232,
+        "y": 2,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_wind_west.png": {
+        "x": 117,
+        "y": 2,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      },
+      "M_winter.png": {
+        "x": 2,
+        "y": 2,
+        "w": 75,
+        "h": 113,
+        "rotated": true
+      }
+    }
+  },
+  "bottom": {
+    "sheet": "/assets/mj/Z_bottom.png",
+    "sheetW": 512,
+    "sheetH": 512,
+    "frames": {
+      "B_autumn.png": {
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_bamboo_1.png": {
+        "x": 0,
+        "y": 84,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_bamboo_2.png": {
+        "x": 0,
+        "y": 168,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_bamboo_3.png": {
+        "x": 0,
+        "y": 252,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_bamboo_4.png": {
+        "x": 0,
+        "y": 336,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_bamboo_5.png": {
+        "x": 0,
+        "y": 420,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_bamboo_6.png": {
+        "x": 55,
+        "y": 0,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_bamboo_7.png": {
+        "x": 55,
+        "y": 84,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_bamboo_8.png": {
+        "x": 55,
+        "y": 168,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_bamboo_9.png": {
+        "x": 55,
+        "y": 252,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_character_1.png": {
+        "x": 55,
+        "y": 336,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_character_2.png": {
+        "x": 55,
+        "y": 420,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_character_3.png": {
+        "x": 110,
+        "y": 0,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_character_4.png": {
+        "x": 110,
+        "y": 84,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_character_5.png": {
+        "x": 110,
+        "y": 168,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_character_6.png": {
+        "x": 110,
+        "y": 252,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_character_7.png": {
+        "x": 110,
+        "y": 336,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_character_8.png": {
+        "x": 110,
+        "y": 420,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_character_9.png": {
+        "x": 165,
+        "y": 0,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_dot_1.png": {
+        "x": 165,
+        "y": 84,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_dot_2.png": {
+        "x": 165,
+        "y": 168,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_dot_3.png": {
+        "x": 165,
+        "y": 252,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_dot_4.png": {
+        "x": 165,
+        "y": 336,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_dot_5.png": {
+        "x": 165,
+        "y": 420,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_dot_6.png": {
+        "x": 220,
+        "y": 0,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_dot_7.png": {
+        "x": 220,
+        "y": 84,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_dot_8.png": {
+        "x": 220,
+        "y": 168,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_dot_9.png": {
+        "x": 220,
+        "y": 252,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_green.png": {
+        "x": 220,
+        "y": 336,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_plum.png": {
+        "x": 220,
+        "y": 420,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_red.png": {
+        "x": 275,
+        "y": 0,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_white.png": {
+        "x": 275,
+        "y": 84,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_wind_east.png": {
+        "x": 275,
+        "y": 168,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_wind_north.png": {
+        "x": 275,
+        "y": 252,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_wind_south.png": {
+        "x": 275,
+        "y": 336,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_wind_west.png": {
+        "x": 275,
+        "y": 420,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "B_winter.png": {
+        "x": 330,
+        "y": 0,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      },
+      "e_mj_b_up.png": {
+        "x": 330,
+        "y": 84,
+        "w": 55,
+        "h": 84,
+        "rotated": false
+      }
+    }
+  },
+  "left": {
+    "sheet": "/assets/mj/Z_left.png",
+    "sheetW": 256,
+    "sheetH": 512,
+    "frames": {
+      "L_autumn.png": {
+        "x": 2,
+        "y": 461,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "L_bamboo.png": {
+        "x": 2,
+        "y": 410,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "L_bamboo_1.png": {
+        "x": 2,
+        "y": 359,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "L_bamboo_2.png": {
+        "x": 206,
+        "y": 308,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "L_bamboo_3.png": {
+        "x": 155,
+        "y": 296,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_bamboo_4.png": {
+        "x": 104,
+        "y": 296,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_bamboo_5.png": {
+        "x": 53,
+        "y": 296,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_bamboo_6.png": {
+        "x": 2,
+        "y": 296,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_bamboo_7.png": {
+        "x": 206,
+        "y": 257,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "L_bamboo_8.png": {
+        "x": 155,
+        "y": 254,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_bamboo_9.png": {
+        "x": 104,
+        "y": 254,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_character_1.png": {
+        "x": 53,
+        "y": 254,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_character_2.png": {
+        "x": 2,
+        "y": 254,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_character_3.png": {
+        "x": 155,
+        "y": 212,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_character_4.png": {
+        "x": 104,
+        "y": 212,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_character_5.png": {
+        "x": 53,
+        "y": 212,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_character_6.png": {
+        "x": 2,
+        "y": 212,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_character_7.png": {
+        "x": 206,
+        "y": 206,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "L_character_8.png": {
+        "x": 155,
+        "y": 170,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_character_9.png": {
+        "x": 104,
+        "y": 170,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_chrysanthemum.png": {
+        "x": 53,
+        "y": 170,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_dot_1.png": {
+        "x": 2,
+        "y": 170,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_dot_2.png": {
+        "x": 206,
+        "y": 155,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "L_dot_3.png": {
+        "x": 155,
+        "y": 128,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_dot_4.png": {
+        "x": 104,
+        "y": 128,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_dot_5.png": {
+        "x": 53,
+        "y": 128,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_dot_6.png": {
+        "x": 2,
+        "y": 128,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_dot_7.png": {
+        "x": 206,
+        "y": 104,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "L_dot_8.png": {
+        "x": 155,
+        "y": 86,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_dot_9.png": {
+        "x": 104,
+        "y": 86,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_green.png": {
+        "x": 53,
+        "y": 86,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_orchid.png": {
+        "x": 2,
+        "y": 86,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_plum.png": {
+        "x": 206,
+        "y": 53,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "L_red.png": {
+        "x": 155,
+        "y": 44,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_spring.png": {
+        "x": 104,
+        "y": 44,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_summer.png": {
+        "x": 53,
+        "y": 44,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_white.png": {
+        "x": 2,
+        "y": 44,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_wind_east.png": {
+        "x": 206,
+        "y": 2,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "L_wind_north.png": {
+        "x": 155,
+        "y": 2,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_wind_south.png": {
+        "x": 104,
+        "y": 2,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_wind_west.png": {
+        "x": 53,
+        "y": 2,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "L_winter.png": {
+        "x": 2,
+        "y": 2,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      }
+    }
+  },
+  "right": {
+    "sheet": "/assets/mj/Z_right.png",
+    "sheetW": 256,
+    "sheetH": 512,
+    "frames": {
+      "R_autumn.png": {
+        "x": 2,
+        "y": 461,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "R_bamboo.png": {
+        "x": 2,
+        "y": 410,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "R_bamboo_1.png": {
+        "x": 2,
+        "y": 359,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "R_bamboo_2.png": {
+        "x": 206,
+        "y": 308,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "R_bamboo_3.png": {
+        "x": 155,
+        "y": 296,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_bamboo_4.png": {
+        "x": 104,
+        "y": 296,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_bamboo_5.png": {
+        "x": 53,
+        "y": 296,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_bamboo_6.png": {
+        "x": 2,
+        "y": 296,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_bamboo_7.png": {
+        "x": 206,
+        "y": 257,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "R_bamboo_8.png": {
+        "x": 155,
+        "y": 254,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_bamboo_9.png": {
+        "x": 104,
+        "y": 254,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_character_1.png": {
+        "x": 53,
+        "y": 254,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_character_2.png": {
+        "x": 2,
+        "y": 254,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_character_3.png": {
+        "x": 155,
+        "y": 212,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_character_4.png": {
+        "x": 104,
+        "y": 212,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_character_5.png": {
+        "x": 53,
+        "y": 212,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_character_6.png": {
+        "x": 2,
+        "y": 212,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_character_7.png": {
+        "x": 206,
+        "y": 206,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "R_character_8.png": {
+        "x": 155,
+        "y": 170,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_character_9.png": {
+        "x": 104,
+        "y": 170,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_chrysanthemum.png": {
+        "x": 53,
+        "y": 170,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_dot_1.png": {
+        "x": 2,
+        "y": 170,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_dot_2.png": {
+        "x": 206,
+        "y": 155,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "R_dot_3.png": {
+        "x": 155,
+        "y": 128,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_dot_4.png": {
+        "x": 104,
+        "y": 128,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_dot_5.png": {
+        "x": 53,
+        "y": 128,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_dot_6.png": {
+        "x": 2,
+        "y": 128,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_dot_7.png": {
+        "x": 206,
+        "y": 104,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "R_dot_8.png": {
+        "x": 155,
+        "y": 86,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_dot_9.png": {
+        "x": 104,
+        "y": 86,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_green.png": {
+        "x": 53,
+        "y": 86,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_orchid.png": {
+        "x": 2,
+        "y": 86,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_plum.png": {
+        "x": 206,
+        "y": 53,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "R_red.png": {
+        "x": 155,
+        "y": 44,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_spring.png": {
+        "x": 104,
+        "y": 44,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_summer.png": {
+        "x": 53,
+        "y": 44,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_white.png": {
+        "x": 2,
+        "y": 44,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_wind_east.png": {
+        "x": 206,
+        "y": 2,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "R_wind_north.png": {
+        "x": 155,
+        "y": 2,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_wind_south.png": {
+        "x": 104,
+        "y": 2,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_wind_west.png": {
+        "x": 53,
+        "y": 2,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      },
+      "R_winter.png": {
+        "x": 2,
+        "y": 2,
+        "w": 49,
+        "h": 40,
+        "rotated": false
+      }
+    }
+  },
+  "empty": {
+    "sheet": "/assets/mj/mjEmpty.png",
+    "sheetW": 128,
+    "sheetH": 256,
+    "frames": {
+      "e_mj_b_bottom.png": {
+        "x": 87,
+        "y": 63,
+        "w": 38,
+        "h": 59,
+        "rotated": false
+      },
+      "e_mj_b_left.png": {
+        "x": 86,
+        "y": 181,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "e_mj_b_right.png": {
+        "x": 2,
+        "y": 129,
+        "w": 49,
+        "h": 40,
+        "rotated": true
+      },
+      "e_mj_b_up.png": {
+        "x": 87,
+        "y": 2,
+        "w": 38,
+        "h": 59,
+        "rotated": false
+      },
+      "e_mj_left.png": {
+        "x": 28,
+        "y": 190,
+        "w": 24,
+        "h": 60,
+        "rotated": false
+      },
+      "e_mj_right.png": {
+        "x": 2,
+        "y": 181,
+        "w": 24,
+        "h": 60,
+        "rotated": false
+      },
+      "e_mj_up.png": {
+        "x": 44,
+        "y": 129,
+        "w": 40,
+        "h": 59,
+        "rotated": false
+      },
+      "e_mj_v.png": {
+        "x": 87,
+        "y": 124,
+        "w": 36,
+        "h": 55,
+        "rotated": false
+      },
+      "e_mj_v_1.png": {
+        "x": 2,
+        "y": 2,
+        "w": 83,
+        "h": 125,
+        "rotated": false
+      }
+    }
+  }
+}

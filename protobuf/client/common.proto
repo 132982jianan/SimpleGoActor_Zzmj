@@ -1,0 +1,145 @@
+syntax = "proto3";
+
+package simplegoactor.client;
+
+option go_package = "simplegoactor/server/common/proto/clientpb;clientpb";
+
+// 客户端与服务端统一业务封包（经 RSA/AES 加密帧传输）
+message ClientMsg {
+  int32 msgId = 1; // 消息ID（对应 enum MsgId）
+  int32 seq = 2;   // 请求序号（服务端主动推送时为 0）
+  bytes body = 3;  // 具体消息体 Protobuf 序列化字节
+}
+
+//////////下面是一些结构//////////
+
+// 登录类型枚举（无游客登录：仅账号输入登录 + 微信登录）
+enum LoginType {
+  LOGIN_TYPE_NONE = 0;  // 未指定
+  LOGIN_TYPE_DEBUG = 1; // 账号输入登录（直接输入自定义账号名登录）
+  LOGIN_TYPE_WX = 2;    // 微信 OAuth 登录（LoginName 为微信唯一 OpenID）
+}
+
+// 区域大厅类型枚举
+enum AreaType {
+  AREA_TYPE_NONE = 0;   // 未指定
+  AREA_TYPE_MATCH = 1;  // 金币自动匹配场（areaId 1..6：试手/热身/新手/贫民/专业/土豪）
+  AREA_TYPE_CUSTOM = 2; // 自定房大厅（areaId 7：分页房间列表、支持底分与密码）
+}
+
+// 郑州麻将杠牌类型枚举
+enum GangType {
+  GANG_TYPE_NONE = 0;      // 未指定
+  GANG_TYPE_AN_GANG = 1;   // 暗杠（手握 4 张自杠，结算赢三家 3x底分）
+  GANG_TYPE_DIAN_GANG = 2; // 点杠/直杠（手握 3 张杠他家出牌，结算赢放杠一家 1x底分）
+  GANG_TYPE_BU_GANG = 3;   // 补杠/巴杠（已碰 3 张再自摸第 4 张，结算赢原被碰一家 1x底分）
+}
+
+// 郑州麻将牌桌单局状态机枚举
+// 牌 ID 编码约定（共 34 种 × 4 = 136 张）：
+//   0..8   筒子（1~9 筒）
+//   9..17  条子（1~9 条）
+//   18..26 万字（1~9 万）
+//   27..33 风箭（严格按原版翻混顺位：27东 28西 29南 30北 31中 32发 33白）
+enum RoomPhase {
+  ROOM_PHASE_IDLE = 0;        // 等待入座与全员准备
+  ROOM_PHASE_DICE_1 = 1;      // 等待庄家第 1 次掷骰子（8 秒超时自动掷）
+  ROOM_PHASE_DICE_1_SHOW = 2; // 第 1 次骰子点数动画展示（3 秒）
+  ROOM_PHASE_DICE_2 = 3;      // 等待指定方位玩家第 2 次掷骰子（8 秒超时自动掷）
+  ROOM_PHASE_DICE_2_SHOW = 4; // 第 2 次骰子点数动画展示（3 秒）
+  ROOM_PHASE_DEALING = 5;     // 翻牌定混儿与发牌动画展示（3 秒）
+  ROOM_PHASE_PLAYING = 6;     // 行牌阶段（摸打碰杠自摸胡，15 秒超时自动托管）
+  ROOM_PHASE_ROUND_END = 7;   // 小局结算展示（随后清理低金币/离线玩家并重置准备）
+}
+
+// 玩家离开座位原因枚举
+enum SeatLeaveReason {
+  SEAT_LEAVE_NONE = 0;      // 未指定
+  SEAT_LEAVE_MANUAL = 1;    // 未开局主动退出房间
+  SEAT_LEAVE_LOW_COINS = 2; // 局后金币低于 5x底分 被系统移出房间
+  SEAT_LEAVE_OFFLINE = 3;   // 局后已断线被系统清理离座
+  SEAT_LEAVE_DISMISSED = 4; // 管理员在 Insight 后台强制解散房间
+}
+
+// 录像回放动作类型枚举（紧凑三元组 [seatIndex, ReplayActionType, tile]）
+enum ReplayActionType {
+  REPLAY_ACTION_NONE = 0;        // 占位
+  REPLAY_ACTION_CHU_PAI = 1;     // 出牌
+  REPLAY_ACTION_MO_PAI = 2;      // 常规摸牌（firstMjs）
+  REPLAY_ACTION_GANG_MO_PAI = 3; // 杠后补摸牌（midMjs）
+  REPLAY_ACTION_PENG = 4;        // 碰牌
+  REPLAY_ACTION_AN_GANG = 5;     // 暗杠
+  REPLAY_ACTION_DIAN_GANG = 6;   // 点杠（明杠）
+  REPLAY_ACTION_BU_GANG = 7;     // 补杠（巴杠）
+  REPLAY_ACTION_ZI_MO = 8;       // 自摸胡牌
+}
+
+// 玩家简要档案信息
+message PlayerBrief {
+  int64 playerId = 1;      // 玩家全局唯一数字ID（100001 起）
+  LoginType loginType = 2; // 登录方式（Debug / Wx）
+  string loginName = 3;    // 登录账号名（Wx 为 OpenID）
+  string nickname = 4;     // 玩家昵称
+  int32 sex = 5;           // 性别（0=未知 1=男 2=女，影响报牌男女声）
+  string headImgUrl = 6;   // 头像 URL
+  int64 coins = 7;         // 铜钱/金币数
+  int64 beans = 8;         // 大洋/欢乐币数（用于本地商城兑换金币与喇叭）
+  int32 speakers = 9;      // 全服世界喇叭数量
+  string clientIp = 10;    // 最近登录 IP
+}
+
+// 区域大厅信息（7 个固定场次：1~6 自动匹配场 + 7 自定场）
+message AreaHallInfo {
+  int32 areaId = 1;      // 区域 ID（1..7）
+  AreaType areaType = 2; // 匹配场 / 自定场
+  string name = 3;       // 场次名称（试手场/热身场/新手场/贫民场/专业场/土豪场/自定场）
+  int64 baseMoney = 4;   // 固定底分（自定场为 0）
+  int64 minCoins = 5;    // 准入最低金币（5x底分，自定场为 0）
+  int32 capacity = 6;    // 场次最大容纳人数
+  int32 onlineCount = 7; // 当前场内人数（排队+局内）
+}
+
+// 自定房分页列表条目（第 7 档展示用）
+message CustomRoomBrief {
+  string roomId = 1;      // 6 位数字房间号
+  string ownerName = 2;   // 房主昵称
+  int32 ownerSex = 3;     // 房主性别（1=男 2=女）
+  string ownerAvatar = 4; // 房主头像地址
+  int64 baseMoney = 5;    // 房间自定义底分
+  int32 playerCount = 6;  // 当前已入座人数（1..4）
+  bool locked = 7;        // 是否设置了房间密码
+  bool playing = 8;       // 是否正在牌局中
+}
+
+// 郑州麻将房间配置
+message RoomConf {
+  int32 areaId = 1;      // 所属区域 ID（1..6=匹配场, 7=自定场）
+  AreaType areaType = 2; // 区域类型
+  int64 baseMoney = 3;   // 本桌底分
+  bool locked = 4;       // 是否加密（仅自定房有效）
+  int64 ownerId = 5;     // 当前房主玩家 ID
+}
+
+// 房间座位基础信息（固定 4 座位，seatIndex 0 ~ 3）
+message RoomSeatInfo {
+  int32 seatIndex = 1;   // 座位号（0 ~ 3）
+  int64 playerId = 2;    // 玩家 ID（0 表示空位）
+  string nickname = 3;   // 玩家昵称
+  int32 sex = 4;         // 性别（1=男 2=女）
+  string headImgUrl = 5; // 头像地址
+  string clientIp = 6;   // 玩家 IP
+  int64 coins = 7;       // 玩家当前金币数
+  bool online = 8;       // 是否在线
+  bool ready = 9;        // 是否已准备
+  bool trustee = 10;     // 是否处于系统托管状态
+}
+
+// 房间基础快照（配桌成功、建房、进房、重连统一返回）
+message RoomSnapshot {
+  string roomId = 1;               // 6 位数字房间号
+  string roomUuid = 2;             // 房间全局唯一 UUID
+  RoomConf conf = 3;               // 房间玩法与底分配置
+  int32 numOfGames = 4;            // 本桌已开局数
+  int32 bankerSeat = 5;            // 当前庄家座位号（0 ~ 3）
+  repeated RoomSeatInfo seats = 6; // 固定 4 座位基础信息
+}
